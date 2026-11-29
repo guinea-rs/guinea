@@ -119,9 +119,6 @@ jobs:
         run: |
           set -e
           CRATES=(
-            vendor/windows-window-pre
-            vendor/windows-reactor-pre
-            vendor/windows-canvas-pre
             guinea-mark
             guinea-meta
             guinea-codegen
@@ -141,10 +138,6 @@ jobs:
             guinea-profile
           )
           for crate in "${CRATES[@]}"; do
-            case "$crate" in
-              vendor/*) which=(--manifest-path "crates/$crate/Cargo.toml") ;;
-              *) which=(-p "$crate") ;;
-            esac
             # Library packaging can resolve unpublished peers through patches.
             # The installable CLI must instead lock registry dependencies: a
             # patched lock file makes `cargo install --locked` fail downstream.
@@ -155,7 +148,7 @@ jobs:
             echo "::group::cargo publish $crate"
             failures=0
             while true; do
-              if out=$(cargo publish "${which[@]}" --allow-dirty --no-verify "${publish_config[@]}" 2>&1); then
+              if out=$(cargo publish -p "$crate" --allow-dirty --no-verify "${publish_config[@]}" 2>&1); then
                 echo "$out"
                 break
               fi

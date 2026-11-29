@@ -4,7 +4,6 @@
 //! the application as it is, or with a test's own application function that
 //! has a fake where the application has the real thing.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind};

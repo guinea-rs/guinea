@@ -30,11 +30,6 @@ jobs:
         with:
           toolchain: '1.99.1'
 
-      # Mandatory, not an optimisation: `windows-reactor` comes from a rev
-      # pin on upstream windows-rs, and that repo is large enough that the
-      # very first `cargo fetch` takes minutes. rust-cache restores
-      # ~/.cargo/git alongside the registry and target dir, so subsequent
-      # runs skip the clone entirely.
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
@@ -134,13 +129,10 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
-      # The facade and WinUI adapter require the upstream 0.101 crates in the
-      # registry before Cargo can verify their published manifests.
       - name: Package crates with registry dependencies
         run: >
           cargo package --workspace --exclude xtask --exclude guinea-slint-fixture
-          --exclude guinea --exclude guinea-winui --no-verify
-          --config .cargo/package.toml
+          --no-verify --config .cargo/package.toml
 
   examples:
     runs-on: windows-latest

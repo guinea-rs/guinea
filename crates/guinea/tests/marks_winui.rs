@@ -1,5 +1,4 @@
 #![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
-extern crate windows_reactor_recording as windows_reactor;
 
 use guinea::app::Harness;
 use guinea::winui::harness::Mounted;

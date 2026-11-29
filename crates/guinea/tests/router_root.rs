@@ -5,7 +5,6 @@
 //! question answered through the dialog the window puts up, the way a user
 //! answers it.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use std::cell::{Cell, RefCell};
 

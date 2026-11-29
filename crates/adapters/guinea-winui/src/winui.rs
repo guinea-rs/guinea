@@ -1550,10 +1550,7 @@ fn presented<C: Refreshable>(
     current
 }
 
-#[cfg(feature = "harness")]
 type ReactorViewContext<'v, C> = ViewContext<'v, C>;
-#[cfg(not(feature = "harness"))]
-type ReactorViewContext<'v, C> = ViewContext<C>;
 
 /// What a page's view is handed.
 ///

@@ -9,7 +9,7 @@ runs:
         $ErrorActionPreference = 'Stop'
         $metadata = cargo metadata --locked --format-version 1 --filter-platform x86_64-pc-windows-msvc | ConvertFrom-Json
         if ($LASTEXITCODE -ne 0) { throw 'Cannot read the locked Reactor dependency' }
-        $reactor = $metadata.packages | Where-Object { $_.name -eq 'windows-reactor' }
+        $reactor = $metadata.packages | Where-Object { $_.name -eq 'windows-reactor-pre' }
         $bootstrapPath = if ($reactor) {
           Join-Path (Split-Path $reactor.manifest_path) 'src/native/bootstrap.rs'
         } else {

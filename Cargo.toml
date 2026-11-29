@@ -50,11 +50,9 @@ guinea = { path = "crates/guinea", version = "0.37.0" }
 inventory = "0.3"
 
 # --- UI Stack (windows-reactor) ---
-# Keep Reactor and its COM types on the same upstream revision.
-windows-reactor-upstream = { package = "windows-reactor", version = "0.101.0", git = "https://github.com/microsoft/windows-rs.git", rev = "bba0bd33e5e89bcd21ff896cf936fa13de7a3896" }
-windows-core-upstream = { package = "windows-core", version = "0.101.0", git = "https://github.com/microsoft/windows-rs.git", rev = "bba0bd33e5e89bcd21ff896cf936fa13de7a3896" }
-windows-reactor-recording = { package = "windows-reactor-pre", version = "=0.108.0", features = ["test"] }
-windows-core-recording = { package = "windows-core", version = "=0.100.0" }
+# The published preview and its matching COM bindings.
+windows-reactor = { package = "windows-reactor-pre", version = "0.108.0" }
+windows-core = "0.100.0"
 
 # --- UI Stack (the other backends) ---
 # Without their defaults, which pick a renderer: that is the application's

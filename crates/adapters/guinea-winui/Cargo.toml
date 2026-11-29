@@ -17,17 +17,14 @@ tracing.workspace = true
 serde = { workspace = true, optional = true }
 
 [features]
-# Run the pre-upstream recording suite in its own Cargo invocation during
-# the migration to native tests. This selects the recording Reactor API.
-harness = ["guinea-app/test-utils", "dep:serde", "dep:windows-reactor-recording", "dep:windows-core-recording"]
+# Run the recording suite with Reactor's test API enabled.
+harness = ["guinea-app/test-utils", "dep:serde", "windows-reactor/test"]
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-reactor-upstream.workspace = true
-windows-reactor-recording = { workspace = true, optional = true }
+windows-reactor.workspace = true
 # For the generated dispatcher bindings in `src/dispatching`. The one the
 # reactor is built on, so the COM types are the ones it is already using.
-windows-core-upstream.workspace = true
-windows-core-recording = { workspace = true, optional = true }
+windows-core.workspace = true
 windows-sys = { workspace = true, features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [lints]

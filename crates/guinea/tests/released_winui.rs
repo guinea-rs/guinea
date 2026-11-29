@@ -3,7 +3,6 @@
 //! What a page's actors hold goes when the page does, however many times the
 //! window comes back to it.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use std::cell::Cell;
 

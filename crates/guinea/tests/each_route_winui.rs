@@ -4,7 +4,6 @@
 //! reaches nothing, or a fill nobody placed, would otherwise first show a
 //! user.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use std::rc::Rc;
 

@@ -14,10 +14,7 @@ impl DispatcherQueue {
                 windows_core::Interface::as_raw(this),
                 &mut result__,
             );
-            #[cfg(feature = "harness")]
-            return status.and_then(|| windows_core::imp::Type::from_abi(result__));
-            #[cfg(not(feature = "harness"))]
-            status.and_then(|| windows_core::imp::from_abi(result__))
+            status.and_then(|| windows_core::imp::Type::from_abi(result__))
         })
     }
     fn IDispatcherQueueStatics<

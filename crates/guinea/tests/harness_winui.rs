@@ -4,7 +4,6 @@
 //! clicked, and read back as the tree it drew - with the features behind it
 //! running in the seed's order.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use guinea::app::Harness;
 use guinea::prelude::*;

@@ -3,7 +3,6 @@
 //! The WinUI examples on the book's page about pages and layouts, run.
 //! `cargo xtask docs` copies what is between the marks into it.
 
-extern crate windows_reactor_recording as windows_reactor;
 
 use guinea::app::Harness;
 use guinea::prelude::*;

@@ -34,7 +34,15 @@ function Scroll-Vertically($Element, [double]$Percent) {
     $pattern.SetScrollPercent([System.Windows.Automation.ScrollPattern]::NoScroll, $Percent)
 }
 
-function Test-Fixture([string]$Executable, [string]$PidFile, [scriptblock]$Scenario) {
+function Test-Fixture(
+    [string]$Executable,
+    [string]$PidFile,
+    [scriptblock]$Scenario,
+    [scriptblock]$Close = {
+        param($window)
+        $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    }
+) {
     $ErrorActionPreference = 'Stop'
     $log = [IO.Path]::GetTempFileName()
     $fixture = $null
@@ -51,8 +59,8 @@ function Test-Fixture([string]$Executable, [string]$PidFile, [scriptblock]$Scena
         }
         & $Scenario $window
 
-        $window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
-        if (-not $fixture.WaitForExit(5000)) { throw 'Fixture did not exit after UIA Close' }
+        & $Close $window
+        if (-not $fixture.WaitForExit(5000)) { throw 'Fixture did not exit after closing its window' }
         if ($fixture.ExitCode -ne 0) { throw "Fixture exited with code $($fixture.ExitCode)" }
     } finally {
         try {

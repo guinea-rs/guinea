@@ -18,6 +18,8 @@ retains its HWND and state. Cleanup closes the windows and waits for the
 process to exit.
 The runner allows 45 seconds per scenario. Pass `-TimeoutSeconds 120` for a
 longer scenario.
+`Test-Fixture` accepts a `-Close` callback that receives the fixture's window.
+Use it for windows that cannot close through UI Automation's `WindowPattern`.
 
 Run real pointer and keyboard input separately and serially. The pointer
 scenario uses `winapp ui` on an unlocked input desktop. Run it directly when

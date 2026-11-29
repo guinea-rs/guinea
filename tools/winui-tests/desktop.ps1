@@ -1,6 +1,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$Executable,
-    [Parameter(Mandatory = $true)][string]$Scenario
+    [Parameter(Mandatory = $true)][string]$Scenario,
+    [ValidateScript({ $_ -gt 0 -and $_ -lt ([uint32]::MaxValue / 1000) })]
+    [int]$TimeoutSeconds = 45
 )
 
 $ErrorActionPreference = 'Stop'
@@ -52,7 +54,7 @@ public static class PrivateDesktop {
         } finally { CloseDesktop(desktop); }
     }
 
-    public static int Run(string name, string exe, string args) {
+    public static int Run(string name, string exe, string args, uint timeoutMilliseconds) {
         var desktop = CreateDesktop(name, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
         if (desktop == IntPtr.Zero) throw new Win32Exception();
         try {
@@ -62,10 +64,11 @@ public static class PrivateDesktop {
             if (!CreateProcess(exe, command, IntPtr.Zero, IntPtr.Zero, false, 0x08000000,
                 IntPtr.Zero, null, ref startup, out process)) throw new Win32Exception();
             try {
-                var result = WaitForSingleObject(process.Process, 45000);
+                var result = WaitForSingleObject(process.Process, timeoutMilliseconds);
                 if (result == 258) {
                     TerminateProcess(process.Process, 1);
-                    throw new TimeoutException("Private desktop runner exceeded 45 seconds.");
+                    WaitForSingleObject(process.Process, 5000);
+                    throw new TimeoutException("Private desktop runner exceeded " + (timeoutMilliseconds / 1000) + " seconds.");
                 }
                 int code;
                 if (result != 0 || !GetExitCodeProcess(process.Process, out code)) throw new Win32Exception();
@@ -100,7 +103,7 @@ try {
 $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
 try {
     $before = [PrivateDesktop]::InputDesktop()
-    $code = [PrivateDesktop]::Run($name, "$PSHOME\powershell.exe", "-NoProfile -Mta -EncodedCommand $encoded")
+    $code = [PrivateDesktop]::Run($name, "$PSHOME\powershell.exe", "-NoProfile -Mta -EncodedCommand $encoded", [uint32]($TimeoutSeconds * 1000L))
     $after = [PrivateDesktop]::InputDesktop()
     Write-Output "Private desktop: $name; input desktop stayed $before -> $after"
     if ($before -ne $after) { throw 'The input desktop changed during the test' }

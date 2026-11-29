@@ -13,6 +13,8 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant was merged into zbus 6; Slint 1.17's winit backend still requires zbus 5. Remove when Slint migrates to zbus 6" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names was merged into zbus 6; Slint 1.17's winit backend still requires zbus 5. Remove when Slint migrates to zbus 6" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive was merged into zbus 6; Slint 1.17's winit backend still requires zbus 5. Remove when Slint migrates to zbus 6" },
+    { id = "RUSTSEC-2026-0542", reason = "Maintenance advisory for the duration parser used by guinea-profile CLI arguments. Remove when the parser is replaced" },
+    { id = "RUSTSEC-2026-0543", reason = "Maintenance advisory for Slint 1.17's chrono dependency. Remove when Slint migrates" },
 ]
 
 [bans]
@@ -25,7 +27,7 @@ skip = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+allow-git = ["https://github.com/microsoft/windows-rs"]
 
 [sources.allow-org]
 github = ["guinea-rs", "uniproc-dev"]

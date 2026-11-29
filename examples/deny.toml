@@ -12,6 +12,7 @@ ignore = [
     { id = "RUSTSEC-2026-0370", reason = "zvariant was merged into zbus 6; Slint's winit still requires the zbus 5 stack" },
     { id = "RUSTSEC-2026-0371", reason = "zbus_names was merged into zbus 6; Slint's winit still requires the zbus 5 stack" },
     { id = "RUSTSEC-2026-0372", reason = "zvariant_derive was merged into zbus 6; Slint's winit still requires the zbus 5 stack" },
+    { id = "RUSTSEC-2026-0543", reason = "Maintenance advisory for Slint 1.17's chrono dependency. Remove when Slint migrates" },
 ]
 
 [bans]

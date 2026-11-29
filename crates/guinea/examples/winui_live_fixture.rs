@@ -46,6 +46,14 @@ mod native {
 
     #[page]
     impl Page for About {
+        fn leaving(&self) -> guinea::winui::Verdict {
+            guinea::winui::Verdict::ask(guinea::winui::Ask::new(
+                "Leave this page?",
+                "Leave fixture page",
+                "Stay on fixture page",
+            ))
+        }
+
         fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
             TextBlock::new()
                 .automation_id("about")

@@ -62,6 +62,17 @@ jobs:
         timeout-minutes: 3
         run: cargo test --locked -p guinea-winui --lib run::tests::startup_failure_is_returned_without_opening_a_window -- --ignored --exact
 
+      - name: Native WinUI scenarios on a private desktop
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          cargo build --locked -p guinea --example winui_live_fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell.exe -NoProfile -Mta -File tools/winui-tests/desktop.ps1 -Executable target/debug/examples/winui_live_fixture.exe -Scenario tools/winui-tests/scenario.ps1
+
+      - name: Recording checks awaiting native equivalents
+        run: cargo test --locked -p guinea -p guinea-winui --features guinea/recording-harness
+
       - name: Validate Perfetto export with the official Trace Processor
         shell: pwsh
         run: |
@@ -123,12 +134,12 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
-      # The vendored window, reactor and canvas are published in the same run
-      # as the rest, so between a bump and the tag crates.io does not have them
-      # yet: packaged against crates/vendor, as publish.yml does.
-      - name: Package what publish would
+      # The facade and WinUI adapter require the upstream 0.101 crates in the
+      # registry before Cargo can verify their published manifests.
+      - name: Package crates with registry dependencies
         run: >
-          cargo package --workspace --exclude xtask --exclude guinea-slint-fixture --no-verify
+          cargo package --workspace --exclude xtask --exclude guinea-slint-fixture
+          --exclude guinea --exclude guinea-winui --no-verify
           --config .cargo/package.toml
 
   examples:
@@ -162,6 +173,10 @@ jobs:
 
       - name: Test
         run: cargo test --locked --manifest-path examples/${{ matrix.example }}/Cargo.toml
+
+      - name: Run the Todo WinUI recording assertions
+        if: matrix.example == 'todo-winui'
+        run: cargo test --locked --manifest-path examples/todo-winui/Cargo.toml --features recording-harness --test interface
 
       - name: Test the profiling reference application
         if: matrix.example == 'todo-core'

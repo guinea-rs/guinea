@@ -1,9 +1,11 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! A window the way the application opens one: a navigator over the route,
 //! the layout it roots at, the outlet that layout draws, and a guard's
 //! question answered through the dialog the window puts up, the way a user
 //! answers it.
+
+extern crate windows_reactor_recording as windows_reactor;
 
 use std::cell::{Cell, RefCell};
 

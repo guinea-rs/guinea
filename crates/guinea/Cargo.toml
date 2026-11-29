@@ -26,6 +26,7 @@ guinea-slint = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 guinea-winui = { workspace = true, optional = true }
+windows-reactor-recording = { workspace = true, optional = true }
 
 [features]
 default = ["winui", "own-runtime"]
@@ -54,6 +55,7 @@ allocations = ["guinea-core/allocations"]
 perfetto = ["guinea-core/perfetto"]
 # `test-utils` and the egui harness when that backend is enabled.
 harness = ["test-utils", "guinea-eframe?/harness"]
+recording-harness = ["harness", "guinea-winui?/harness", "dep:windows-reactor-recording"]
 
 [lints]
 workspace = true
@@ -73,7 +75,7 @@ serde.workspace = true
 tokio = { workspace = true, features = ["time"] }
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]
-windows-reactor.workspace = true
+windows-reactor-upstream.workspace = true
 
 [[example]]
 name = "winui_live_fixture"

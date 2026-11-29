@@ -12,6 +12,15 @@
 
 extern crate self as guinea_winui;
 
+#[cfg(feature = "harness")]
+extern crate windows_core_recording as windows_core;
+#[cfg(not(feature = "harness"))]
+extern crate windows_core_upstream as windows_core;
+#[cfg(feature = "harness")]
+extern crate windows_reactor_recording as windows_reactor;
+#[cfg(not(feature = "harness"))]
+extern crate windows_reactor_upstream as windows_reactor;
+
 mod devtools;
 mod dispatching;
 #[cfg(feature = "harness")]
@@ -35,4 +44,8 @@ pub use winui::*;
 
 /// The upstream windows-reactor this backend uses. Applications can draw with
 /// this re-export to keep their views on the same Reactor revision as Guinea.
-pub use windows_reactor as reactor;
+#[cfg(not(feature = "harness"))]
+pub use windows_reactor_upstream as reactor;
+
+#[cfg(feature = "harness")]
+pub use windows_reactor_recording as reactor;

@@ -1,7 +1,9 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 #[path = "support/composition.rs"]
 mod common;
+
+extern crate windows_reactor_recording as windows_reactor;
 
 use common::*;
 use guinea::app::Harness;

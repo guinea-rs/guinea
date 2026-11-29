@@ -1,10 +1,12 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! A layout places a slot, and the page under it fills it.
 //!
 //! The layout draws before its child, so a fill reaches the slot through a
 //! placeholder of its own, a drain later - and goes with the segment that
 //! made it.
+
+extern crate windows_reactor_recording as windows_reactor;
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 

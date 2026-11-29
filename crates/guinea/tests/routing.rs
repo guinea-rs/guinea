@@ -2,6 +2,11 @@
 
 //! Mounting driven through the facade, the way an application sees it.
 
+#[cfg(feature = "recording-harness")]
+extern crate windows_reactor_recording as windows_reactor;
+#[cfg(not(feature = "recording-harness"))]
+extern crate windows_reactor_upstream as windows_reactor;
+
 mod provided {
     use guinea::app::GuineaHost;
     use guinea::app::roots::Root;

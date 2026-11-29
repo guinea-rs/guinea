@@ -2,11 +2,6 @@
 
 //! Mounting driven through the facade, the way an application sees it.
 
-#[cfg(feature = "recording-harness")]
-extern crate windows_reactor_recording as windows_reactor;
-#[cfg(not(feature = "recording-harness"))]
-extern crate windows_reactor_upstream as windows_reactor;
-
 mod provided {
     use guinea::app::GuineaHost;
     use guinea::app::roots::Root;
@@ -47,8 +42,8 @@ mod provided {
             Ok(Self::default())
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> windows_reactor::View {
-            windows_reactor::Grid::new().into()
+        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> reactor::View {
+            reactor::Grid::new().into()
         }
     }
 

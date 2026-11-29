@@ -18,7 +18,7 @@ permissions:
 jobs:
   # The whole workspace, including the backend. Windows-only because
   # `guinea-winui` (and `guinea`, which re-exports it) pull in the
-  # `windows-reactor` fork and the `windows` crate.
+  # `windows-reactor` and the Windows App Runtime.
   windows:
     runs-on: windows-latest
     steps:
@@ -31,7 +31,7 @@ jobs:
           toolchain: '1.99.1'
 
       # Mandatory, not an optimisation: `windows-reactor` comes from a rev
-      # pin on the windows-rs fork, and that repo is large enough that the
+      # pin on upstream windows-rs, and that repo is large enough that the
       # very first `cargo fetch` takes minutes. rust-cache restores
       # ~/.cargo/git alongside the registry and target dir, so subsequent
       # runs skip the clone entirely.

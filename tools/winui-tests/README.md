@@ -11,9 +11,11 @@ powershell.exe -NoProfile -Mta -File tools/winui-tests/desktop.ps1 -Executable t
 The runner starts the scenario and its window on a private Win32 desktop.
 Automation uses the application's controls, its real layout and Reactor's
 normal callback delivery. Scenario scripts accept `-Executable` and `-PidFile`
-and can use the functions in `uia.ps1`. The fixture checks a marked action,
-virtual row realization and selection, and state after navigation. Cleanup
-closes the fixture window and waits for the process to exit.
+and can use the functions in `uia.ps1`. The fixture checks scoped HWND access,
+a marked action, virtual row realization and selection, and state after
+navigation. It also hides a named window and checks that showing it again
+retains its HWND and state. Cleanup closes the windows and waits for the
+process to exit.
 The runner allows 45 seconds per scenario. Pass `-TimeoutSeconds 120` for a
 longer scenario.
 

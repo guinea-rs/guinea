@@ -2,7 +2,8 @@
 mod native {
     use guinea::winui::reactor::*;
     use guinea::winui::{
-        Layout, LayoutCx, MarkExt, Page, PageCx, UpdateCx, Window, layout, mount, page,
+        Install, Layout, LayoutCx, MarkExt, Page, PageCx, UpdateCx, Window, WindowContextExt,
+        layout, mount, page,
     };
 
     #[derive(Clone, Debug, PartialEq, guinea::Routable)]
@@ -18,6 +19,7 @@ mod native {
     impl Layout for Shell {
         fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
             let nav = cx.navigate::<Route>();
+            let native = cx.with_native_window(|window| window.as_raw() as usize);
             let toolbar = StackPanel::new()
                 .orientation(Orientation::Horizontal)
                 .children((
@@ -29,6 +31,18 @@ mod native {
                         .automation_id("go-about")
                         .content("About")
                         .on_click(nav.to_handler(Route::About)),
+                    TextBlock::new()
+                        .automation_id("layout-native-window")
+                        .text(native.map_or_else(String::new, |handle| handle.to_string())),
+                    Button::new()
+                        .automation_id("show-auxiliary")
+                        .content("Show auxiliary")
+                        .on_click(cx.show_window(
+                            Window::of::<Auxiliary>()
+                                .named("auxiliary")
+                                .title("Guinea auxiliary")
+                                .visuals(WindowVisuals::new().client_size(420.0, 280.0)),
+                        )),
                 ));
             let page = cx.outlet::<Route>(|route| match route {
                 Route::Main => mount::<Fixture>(()).keep(),
@@ -71,9 +85,28 @@ mod native {
     }
 
     #[derive(Default)]
+    struct Auxiliary(u32);
+
+    #[page]
+    impl Page for Auxiliary {
+        type Message = ();
+
+        fn update(&mut self, (): (), _: &mut UpdateCx<'_, Self>) {
+            self.0 += 1;
+        }
+
+        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+            StackPanel::new().children((
+                Button::new().automation_id("aux-increment").content("Increment").on_click(cx.forward()),
+                TextBlock::new().automation_id("aux-count").text(self.0.to_string()),
+            )).into()
+        }
+    }
+
     struct Fixture {
         count: u32,
         selected: Option<usize>,
+        window: usize,
     }
 
     #[derive(Clone, Copy)]
@@ -85,6 +118,14 @@ mod native {
     #[page]
     impl Page for Fixture {
         type Message = Message;
+
+        fn install(cx: &Install) -> anyhow::Result<Self> {
+            let (window, root) = cx
+                .with_native_window(|window| (window.as_raw() as usize, window.root_id()))
+                .ok_or_else(|| anyhow::anyhow!("fixture mounted before its HWND was available"))?;
+            assert_eq!(guinea::app::roots::of(cx.__scope()), Some(root));
+            Ok(Self { count: 0, selected: None, window })
+        }
 
         fn update(&mut self, message: Message, _: &mut UpdateCx<'_, Self>) {
             match message {
@@ -125,6 +166,9 @@ mod native {
             });
 
             let controls = StackPanel::new().spacing(4.0).children((
+                TextBlock::new()
+                    .automation_id("page-native-window")
+                    .text(self.window.to_string()),
                 Button::new()
                     .mark(Increment)
                     .content("Increment")
@@ -158,6 +202,7 @@ mod native {
     pub fn run() -> anyhow::Result<()> {
         guinea::winui::run(|_| {
             Ok(Window::of::<Shell>()
+                .named("fixture")
                 .title("Guinea live test fixture")
                 .at(Route::Main))
         })

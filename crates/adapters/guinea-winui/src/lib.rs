@@ -39,7 +39,7 @@ pub use guinea_macros::{Routable, winui_layout as layout, winui_page as page};
 pub use guinea_router::navigator::{Moved, Navigator, Routable};
 pub use mark::MarkExt;
 pub use navigation::NavigatorExt;
-pub use run::{MAIN, Window, run, window};
+pub use run::{MAIN, NativeWindow, Window, WindowContextExt, run, show_window, window};
 pub use winui::*;
 
 /// The upstream windows-reactor this backend uses. Applications can draw with

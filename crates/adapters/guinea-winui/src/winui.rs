@@ -1615,6 +1615,11 @@ impl<P: Page> PageCx<'_, '_, P> {
         })
     }
 
+    /// Shows a named application window. See [`crate::show_window`].
+    pub fn show_window(&self, window: crate::Window) -> Callback<()> {
+        crate::run::show(window, Some(self.scope))
+    }
+
     /// The navigator over `R` nearest above this page, and a redraw of the
     /// page whenever it moves.
     ///
@@ -1773,6 +1778,11 @@ impl<L: Layout> LayoutCx<'_, '_, L> {
                 tracing::warn!("the layout asking for a window is gone; not opened");
             }
         })
+    }
+
+    /// Shows a named application window. See [`crate::show_window`].
+    pub fn show_window(&self, window: crate::Window) -> Callback<()> {
+        crate::run::show(window, Some(self.scope))
     }
 
     /// See [`PageCx::navigate`].

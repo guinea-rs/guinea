@@ -1,7 +1,8 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 #[path = "support/composition.rs"]
 mod common;
+
 
 use common::*;
 use guinea::app::Harness;

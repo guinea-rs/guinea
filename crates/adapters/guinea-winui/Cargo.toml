@@ -17,10 +17,8 @@ tracing.workspace = true
 serde = { workspace = true, optional = true }
 
 [features]
-# `harness::Mounted` - a page mounted on reactor's recording runtime, with no
-# window: its messages, its native tree, and clicks on it, under guinea-app's
-# `Harness`.
-harness = ["windows-reactor/test", "guinea-app/test-utils", "dep:serde"]
+# Run the recording suite with Reactor's test API enabled.
+harness = ["guinea-app/test-utils", "dep:serde", "windows-reactor/test"]
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-reactor.workspace = true

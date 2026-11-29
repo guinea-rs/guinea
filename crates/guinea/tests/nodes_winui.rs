@@ -1,7 +1,8 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! A page's node as its view draws it and its messages reach it: what it
 //! reads, and which node a message it sent ends up at.
+
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 

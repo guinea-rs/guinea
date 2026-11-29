@@ -18,7 +18,7 @@ permissions:
 jobs:
   # The whole workspace, including the backend. Windows-only because
   # `guinea-winui` (and `guinea`, which re-exports it) pull in the
-  # `windows-reactor` fork and the `windows` crate.
+  # `windows-reactor` and the Windows App Runtime.
   windows:
     runs-on: windows-latest
     steps:
@@ -30,11 +30,6 @@ jobs:
         with:
           toolchain: '1.99.1'
 
-      # Mandatory, not an optimisation: `windows-reactor` comes from a rev
-      # pin on the windows-rs fork, and that repo is large enough that the
-      # very first `cargo fetch` takes minutes. rust-cache restores
-      # ~/.cargo/git alongside the registry and target dir, so subsequent
-      # runs skip the clone entirely.
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
@@ -61,6 +56,17 @@ jobs:
       - name: Native application startup without a window
         timeout-minutes: 3
         run: cargo test --locked -p guinea-winui --lib run::tests::startup_failure_is_returned_without_opening_a_window -- --ignored --exact
+
+      - name: Native WinUI scenarios on a private desktop
+        timeout-minutes: 4
+        shell: pwsh
+        run: |
+          cargo build --locked -p guinea --example winui_live_fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          powershell.exe -NoProfile -Mta -File tools/winui-tests/desktop.ps1 -Executable target/debug/examples/winui_live_fixture.exe -Scenario tools/winui-tests/scenario.ps1
+
+      - name: Recording checks awaiting native equivalents
+        run: cargo test --locked -p guinea -p guinea-winui --features guinea/recording-harness
 
       - name: Validate Perfetto export with the official Trace Processor
         shell: pwsh
@@ -123,13 +129,10 @@ jobs:
         with:
           save-if: ${{ github.ref == 'refs/heads/master' }}
 
-      # The vendored window, reactor and canvas are published in the same run
-      # as the rest, so between a bump and the tag crates.io does not have them
-      # yet: packaged against crates/vendor, as publish.yml does.
-      - name: Package what publish would
+      - name: Package crates with registry dependencies
         run: >
-          cargo package --workspace --exclude xtask --exclude guinea-slint-fixture --no-verify
-          --config .cargo/package.toml
+          cargo package --workspace --exclude xtask --exclude guinea-slint-fixture
+          --no-verify --config .cargo/package.toml
 
   examples:
     runs-on: windows-latest
@@ -162,6 +165,10 @@ jobs:
 
       - name: Test
         run: cargo test --locked --manifest-path examples/${{ matrix.example }}/Cargo.toml
+
+      - name: Run the Todo WinUI recording assertions
+        if: matrix.example == 'todo-winui'
+        run: cargo test --locked --manifest-path examples/todo-winui/Cargo.toml --features recording-harness --test interface
 
       - name: Test the profiling reference application
         if: matrix.example == 'todo-core'

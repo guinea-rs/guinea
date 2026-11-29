@@ -30,10 +30,9 @@ pub use guinea_macros::{Routable, winui_layout as layout, winui_page as page};
 pub use guinea_router::navigator::{Moved, Navigator, Routable};
 pub use mark::MarkExt;
 pub use navigation::NavigatorExt;
-pub use run::{MAIN, Window, run, window};
+pub use run::{MAIN, NativeWindow, Window, WindowContextExt, run, show_window, window};
 pub use winui::*;
 
-/// The windows-reactor this backend is built on - `windows-reactor-pre`, the
-/// reactor at the windows-rs revision guinea is written against. An
-/// application draws with this one, so its views and guinea's are one type.
+/// The windows-reactor this backend uses. Applications can draw with this
+/// re-export to keep their views on the same version of Reactor as Guinea.
 pub use windows_reactor as reactor;

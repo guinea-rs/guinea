@@ -2471,9 +2471,9 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "form_urlencoded"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 dependencies = [
  "percent-encoding",
 ]
@@ -2845,7 +2845,7 @@ dependencies = [
 
 [[package]]
 name = "guinea"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "amethystate",
  "anyhow",
@@ -2871,7 +2871,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-app"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "global-hotkey",
@@ -2888,14 +2888,14 @@ dependencies = [
 
 [[package]]
 name = "guinea-codegen"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "tempfile",
 ]
 
 [[package]]
 name = "guinea-core"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -2919,7 +2919,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-eframe"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "eframe",
@@ -2933,7 +2933,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-iced"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "elsa",
@@ -2947,7 +2947,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-macros"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea-app",
@@ -2963,7 +2963,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-mark"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "guinea-core",
  "guinea-macros",
@@ -2971,11 +2971,11 @@ dependencies = [
 
 [[package]]
 name = "guinea-meta"
-version = "0.36.3"
+version = "0.37.0"
 
 [[package]]
 name = "guinea-meta-build"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "guinea-codegen",
  "serde",
@@ -2985,7 +2985,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-profile"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "axum",
  "clap",
@@ -3005,7 +3005,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-ratatui"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "crossterm",
@@ -3019,7 +3019,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-router"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea-app",
@@ -3031,7 +3031,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-slint"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea-app",
@@ -3046,7 +3046,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-slint-build"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea-codegen",
@@ -3058,7 +3058,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-slint-fixture"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea",
@@ -3069,7 +3069,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-trace"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "dhat",
  "flate2",
@@ -3089,7 +3089,7 @@ dependencies = [
 
 [[package]]
 name = "guinea-winui"
-version = "0.36.3"
+version = "0.37.0"
 dependencies = [
  "anyhow",
  "guinea-app",
@@ -8522,9 +8522,9 @@ checksum = "6d49784317cd0d1ee7ec5c716dd598ec5b4483ea832a2dced265471cc0f690ae"
 
 [[package]]
 name = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 dependencies = [
  "form_urlencoded",
  "idna",
@@ -9488,6 +9488,8 @@ dependencies = [
 [[package]]
 name = "windows-reactor-pre"
 version = "0.108.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6dd266e24b044a3192828273499997f2b55fa5f44e1d6d9503acef4633a96f10"
 dependencies = [
  "windows-collections 0.100.0",
  "windows-core 0.100.0",

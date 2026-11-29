@@ -10,11 +10,11 @@ impl DispatcherQueue {
     pub(crate) fn GetForCurrentThread() -> windows_core::Result<Self> {
         Self::IDispatcherQueueStatics(|this| unsafe {
             let mut result__ = core::mem::zeroed();
-            (windows_core::Interface::vtable(this).GetForCurrentThread)(
+            let status = (windows_core::Interface::vtable(this).GetForCurrentThread)(
                 windows_core::Interface::as_raw(this),
                 &mut result__,
-            )
-            .and_then(|| windows_core::imp::Type::from_abi(result__))
+            );
+            status.and_then(|| windows_core::imp::Type::from_abi(result__))
         })
     }
     fn IDispatcherQueueStatics<

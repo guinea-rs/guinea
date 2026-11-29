@@ -1421,7 +1421,7 @@ impl<'h, R: Routable> Mounted<'h, R> {
     /// use guinea_app::app::Harness;
     /// use guinea_winui::{Layout, LayoutCx, Routable, Window, layout};
     /// use guinea_winui::harness::Mounted;
-    /// use windows_reactor::{TextBlock, View};
+    /// use guinea_winui::reactor::{TextBlock, View};
     ///
     /// #[derive(Clone, PartialEq, Debug, Routable)]
     /// enum Route { Home }

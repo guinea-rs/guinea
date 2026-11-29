@@ -1,8 +1,9 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! Every place a route names, mounted and drawn once: what a read that
 //! reaches nothing, or a fill nobody placed, would otherwise first show a
 //! user.
+
 
 use std::rc::Rc;
 

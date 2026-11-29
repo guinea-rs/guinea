@@ -1,4 +1,5 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
+
 use guinea::app::Harness;
 use guinea::winui::harness::Mounted;
 use guinea::winui::{MarkExt, Page, PageCx, UpdateCx, Window, page};

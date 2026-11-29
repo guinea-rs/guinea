@@ -1,8 +1,9 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! What a cause redrew, on a backend that draws a drain later: the renders it
 //! set off are in its chain, and the state a layout or a part owns can be
 //! read and driven from the mounted tree.
+
 
 use guinea::app::Harness;
 use guinea::prelude::*;

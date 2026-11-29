@@ -1,7 +1,8 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! What a page's actors hold goes when the page does, however many times the
 //! window comes back to it.
+
 
 use std::cell::Cell;
 

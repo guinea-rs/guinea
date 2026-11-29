@@ -1,7 +1,8 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! A layout's menu built from its route enum: every place, labelled by an
 //! exhaustive `match`, the current one marked.
+
 
 use guinea::app::Harness;
 use guinea::winui::harness::Mounted;

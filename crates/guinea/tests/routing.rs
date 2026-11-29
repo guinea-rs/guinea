@@ -42,8 +42,8 @@ mod provided {
             Ok(Self::default())
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> windows_reactor::View {
-            windows_reactor::Grid::new().into()
+        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> reactor::View {
+            reactor::Grid::new().into()
         }
     }
 

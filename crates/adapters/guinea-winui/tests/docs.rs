@@ -4,6 +4,7 @@
 //! The examples in the documentation of `Page` and `Layout`, compiled and run.
 //! `cargo xtask docs` copies what is between the marks into the doc comments.
 
+
 mod only_a_view {
     //@show a page that is only a view
     use guinea_winui::{Page, PageCx, page};

@@ -1,7 +1,8 @@
-#![cfg(all(windows, feature = "winui"))]
+#![cfg(all(windows, feature = "winui", feature = "recording-harness"))]
 
 //! The WinUI examples on the book's page about pages and layouts, run.
 //! `cargo xtask docs` copies what is between the marks into it.
+
 
 use guinea::app::Harness;
 use guinea::prelude::*;

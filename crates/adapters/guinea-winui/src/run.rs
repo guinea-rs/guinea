@@ -2,19 +2,22 @@
 
 use std::any::TypeId;
 use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::ffi::c_void;
 use std::rc::Rc;
 
 use guinea_app::app::roots;
 use guinea_app::app::{AppContext, FeatureBuilder, GuineaHost, Stop, start};
+use guinea_app::feature::ScopeContext;
 use guinea_core::scope::Scope;
-use guinea_router::mount::Pass;
+use guinea_router::mount::{Pass, Reads};
 use guinea_router::navigator::{Asking, Navigator, Routable, Watching};
 use windows_reactor::{
-    LocalSender, Component, ComponentContext, ContentDialog, ContentDialogExt,
+    Callback, LocalSender, Component, ComponentContext, ContentDialog, ContentDialogExt,
     ContentDialogResult, Grid, TextBlock, View, ViewContext, WindowVisuals,
 };
 
-use crate::winui::{Mountable, NewWindow, Shown};
+use crate::winui::{Layout, LayoutCx, Mountable, NewWindow, Page, PageCx, Shown};
 
 /// The label this backend gives its first window, matching the other four.
 pub const MAIN: &str = "main";
@@ -57,12 +60,90 @@ pub(crate) fn application(from: Scope) -> Option<AppContext> {
         .find_map(|scope| scope.try_kept::<Application, _>(|app| app.0.clone()))
 }
 
+/// The Win32 window hosting a Guinea root.
+pub struct NativeWindow {
+    handle: *mut c_void,
+    root: roots::RootId,
+}
+
+impl NativeWindow {
+    /// Borrows the HWND for a native call on the window's UI thread.
+    pub fn as_raw(&self) -> *mut c_void {
+        self.handle
+    }
+
+    /// The Guinea root hosted in this window.
+    pub fn root_id(&self) -> roots::RootId {
+        self.root
+    }
+}
+
+/// Reaches the native window of the current scope.
+pub trait WindowContextExt {
+    /// Calls `use_window` with the HWND of this scope's root. Reactor supplies it after
+    /// its first native show. Guinea installs the window's layout and page after this point.
+    /// Returns `None` outside a live native WinUI window, including in recording tests.
+    fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R>;
+}
+
+fn native_window(scope: Scope) -> Option<NativeWindow> {
+    std::iter::successors(Some(scope), Scope::parent).find_map(|scope| {
+        scope.try_kept::<NativeWindow, _>(|window| NativeWindow {
+            handle: window.handle,
+            root: window.root,
+        })
+    })
+}
+
+impl WindowContextExt for ScopeContext {
+    fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R> {
+        native_window(self.__scope()).as_ref().map(use_window)
+    }
+}
+
+impl<P: Page> WindowContextExt for PageCx<'_, '_, P> {
+    fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R> {
+        native_window(self.__scope()).as_ref().map(use_window)
+    }
+}
+
+impl<L: Layout> WindowContextExt for LayoutCx<'_, '_, L> {
+    fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R> {
+        native_window(self.__scope()).as_ref().map(use_window)
+    }
+}
+
 /// Another window of the application.
 ///
 /// It gets a navigator of its own, when it starts somewhere; the application
 /// is the one it is opened from.
 pub fn window(window: Window) -> NewWindow {
     NewWindow::under(move |app| opening(app, window))
+}
+
+/// Builds a callback that opens or reactivates a named window of the current application.
+///
+/// The first declaration for the name supplies its layout and initial route. While the
+/// window is open, subsequent calls preserve its scope and navigation. A name remains
+/// available to reopen after that window closes.
+///
+/// # Panics
+/// If `window` has no [`Window::named`] key.
+pub fn show_window(window: Window) -> Callback<()> {
+    show(window, None)
+}
+
+pub(crate) fn show(window: Window, owner: Option<Scope>) -> Callback<()> {
+    assert!(window.name.is_some(), "show_window requires Window::named");
+    let sender = PROXY.with(|proxy| proxy.borrow().clone());
+    Callback::new(move |()| {
+        if owner.is_some_and(|scope| !scope.is_alive()) {
+            return;
+        }
+        if let Some(sender) = &sender {
+            let _ = sender.send(RuntimeMessage::Show(window.clone()));
+        }
+    })
 }
 
 fn opening(app: &AppContext, window: Window) -> View {
@@ -136,11 +217,14 @@ struct RuntimeInput {
 }
 
 struct Runtime {
-    window: Option<View>,
-    _installed: Option<Installed>,
+    windows: BTreeMap<String, View>,
+    installed: Option<Installed>,
 }
 
-enum RuntimeMessage { Exit }
+enum RuntimeMessage {
+    Show(Window),
+    Exit,
+}
 
 #[cfg(test)]
 mod tests {
@@ -163,32 +247,39 @@ impl windows_reactor::Application for Runtime {
             crate::dispatching::install()?;
             let app = input.app.borrow_mut().take().expect("application starts once");
             let (host, window) = start("winui", app)?;
+            let name = window.name.clone().unwrap_or_else(|| MAIN.to_owned());
             let view = opening(&host.context(), window);
-            Ok::<_, anyhow::Error>((view, Installed { _host: host }))
+            Ok::<_, anyhow::Error>((name, view, Installed { host }))
         })();
         match result {
-            Ok((window, installed)) => {
-                cx.show_window(MAIN);
-                Self { window: Some(window), _installed: Some(installed) }
+            Ok((name, window, installed)) => {
+                cx.show_window(name.clone());
+                Self { windows: BTreeMap::from([(name, window)]), installed: Some(installed) }
             }
             Err(error) => {
                 *input.failure.borrow_mut() = Some(error);
                 cx.exit();
-                Self { window: None, _installed: None }
+                Self { windows: BTreeMap::new(), installed: None }
             }
         }
     }
 
-    fn update(&mut self, _: RuntimeMessage, cx: &windows_reactor::ApplicationContext<Self>) {
-        cx.exit();
+    fn update(&mut self, message: RuntimeMessage, cx: &windows_reactor::ApplicationContext<Self>) {
+        match message {
+            RuntimeMessage::Show(window) => {
+                let Some(installed) = &self.installed else { return; };
+                let name = window.name.clone().expect("named window");
+                self.windows.entry(name.clone()).or_insert_with(|| opening(&installed.host.context(), window));
+                cx.show_window(name);
+            }
+            RuntimeMessage::Exit => cx.exit(),
+        }
     }
 
     fn view(&self, _: &RuntimeInput, _: &windows_reactor::ApplicationViewContext<Self>) -> windows_reactor::ApplicationView {
-        let declaration = windows_reactor::ApplicationView::new();
-        match &self.window {
-            Some(view) => declaration.window::<Shown>(MAIN, view.clone()),
-            None => declaration,
-        }
+        self.windows.iter().fold(windows_reactor::ApplicationView::new(), |app, (name, view)| {
+            app.window::<Shown>(name.as_str(), view.clone())
+        })
     }
 }
 
@@ -196,7 +287,7 @@ impl windows_reactor::Application for Runtime {
 /// windows mounted first, which the reactor would otherwise take down after
 /// it.
 struct Installed {
-    _host: GuineaHost,
+    host: GuineaHost,
 }
 
 impl Drop for Installed {
@@ -231,8 +322,9 @@ impl Drop for Installed {
 /// ```
 #[derive(Clone)]
 pub struct Window {
+    name: Option<String>,
     title: String,
-    size: Option<(f64, f64)>,
+    visuals: Option<WindowVisuals>,
     root: Root,
     start: Option<Rc<dyn Fn(Scope) -> Rc<dyn Asking>>>,
 }
@@ -249,8 +341,9 @@ impl Window {
     /// A window whose content is the layout or page `L`.
     pub fn of<L: Mountable<Params = ()>>() -> Self {
         Self {
+            name: None,
             title: String::new(),
-            size: None,
+            visuals: None,
             root: Root {
                 kind: TypeId::of::<L>(),
                 mount: |pass| pass.mount::<L, ()>(&(), |cx| L::install(cx, &())),
@@ -280,8 +373,20 @@ impl Window {
         self
     }
 
+    /// Names this window's root and gives [`show_window`] its application key.
+    pub fn named(mut self, name: impl Into<String>) -> Self {
+        self.name = Some(name.into());
+        self
+    }
+
     pub fn client_size(mut self, width: f64, height: f64) -> Self {
-        self.size = Some((width, height));
+        self.visuals = Some(self.visuals.take().unwrap_or_default().client_size(width, height));
+        self
+    }
+
+    /// Supplies the native Reactor window's visual configuration.
+    pub fn visuals(mut self, visuals: WindowVisuals) -> Self {
+        self.visuals = Some(visuals);
         self
     }
 }
@@ -294,7 +399,7 @@ impl PartialEq for Window {
             (None, None) => true,
             _ => false,
         };
-        self.title == other.title && self.size == other.size && self.root.kind == other.root.kind && start
+        self.name == other.name && self.title == other.title && self.visuals == other.visuals && self.root.kind == other.root.kind && start
     }
 }
 
@@ -321,6 +426,7 @@ impl PartialEq for Rooted {
 pub(crate) struct Chrome {
     root: roots::Root,
     asking: Option<(Rc<dyn Asking>, Watching)>,
+    main: bool,
     native_ready: bool,
     _panel: guinea_core::observability::panels::PanelGuard,
 }
@@ -339,13 +445,18 @@ impl Component for Chrome {
         let window = root.scope();
         window.drawn_by(crate::winui::Reactor);
         window.keep(Application(input.app.clone()));
-        if standing(window) {
-            roots::set_label(window, MAIN);
+        let main = standing(window);
+        if let Some(label) = input.window.name.as_deref().or(main.then_some(MAIN)) {
+            roots::set_label(window, label);
         }
 
+        let root_id = root.id();
         let queued = cx.run_window(move |native| {
             if !window.is_alive() { return Heard::WindowReady; }
-            match crate::presentation::Observation::install(native.as_raw(), window) {
+            let handle = native.as_raw();
+            if handle.is_null() { return Heard::WindowReady; }
+            window.keep(NativeWindow { handle, root: root_id });
+            match crate::presentation::Observation::install(handle, window) {
                 Ok(observation) => window.keep(observation),
                 Err(error) => tracing::warn!(%error, "observing window presentation"),
             }
@@ -364,6 +475,7 @@ impl Component for Chrome {
         Self {
             _panel: crate::devtools::offer(root.id().get(), window),
             root,
+            main,
             native_ready: !queued,
             asking,
         }
@@ -378,8 +490,8 @@ impl Component for Chrome {
         let window = &input.window;
 
         cx.window_title(window.title.clone());
-        if let Some((width, height)) = window.size {
-            cx.window_visuals(WindowVisuals::new().client_size(width, height));
+        if let Some(visuals) = &window.visuals {
+            cx.window_visuals(visuals.clone());
         }
 
         if !self.native_ready { return Grid::new().into(); }
@@ -394,7 +506,7 @@ impl Component for Chrome {
             Err(error) => {
                 let shown = format!("{error:#}");
                 tracing::error!(error = %shown, root = window.root.name, "the window's root did not mount");
-                if roots::label(scope).as_deref() == Some(MAIN) {
+                if self.main {
                     failed(error);
                 }
                 TextBlock::new().text(shown).into()

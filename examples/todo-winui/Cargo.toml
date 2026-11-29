@@ -11,8 +11,8 @@ guinea = { path = "../../crates/guinea" }
 todo-core = { path = "../todo-core" }
 anyhow = "1"
 
-[dev-dependencies]
-guinea = { path = "../../crates/guinea", features = ["harness"] }
+[features]
+recording-harness = ["guinea/recording-harness"]
 
 [profile.dev]
 debug = 0

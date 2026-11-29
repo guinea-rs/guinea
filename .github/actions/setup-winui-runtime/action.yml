@@ -7,7 +7,15 @@ runs:
       shell: pwsh
       run: |
         $ErrorActionPreference = 'Stop'
-        $bootstrap = Get-Content 'crates/vendor/windows-reactor-pre/src/native/bootstrap.rs' -Raw
+        $metadata = cargo metadata --locked --format-version 1 --filter-platform x86_64-pc-windows-msvc | ConvertFrom-Json
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot read the locked Reactor dependency' }
+        $reactor = $metadata.packages | Where-Object { $_.name -eq 'windows-reactor-pre' }
+        $bootstrapPath = if ($reactor) {
+          Join-Path (Split-Path $reactor.manifest_path) 'src/native/bootstrap.rs'
+        } else {
+          'crates/vendor/windows-reactor-pre/src/native/bootstrap.rs'
+        }
+        $bootstrap = Get-Content $bootstrapPath -Raw
         $runtimeVersion = [regex]::Match($bootstrap, 'const RUNTIME_VERSION: &str = "([0-9.]+)"').Groups[1].Value
         if (-not $runtimeVersion) { throw 'Cannot determine the pinned Reactor runtime version' }
         $framework = Get-AppxPackage -Name Microsoft.WindowsAppRuntime.2 |

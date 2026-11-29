@@ -1550,6 +1550,8 @@ fn presented<C: Refreshable>(
     current
 }
 
+type ReactorViewContext<'v, C> = ViewContext<'v, C>;
+
 /// What a page's view is handed.
 ///
 /// Carries the page type, not because rendering needs it, but because reading
@@ -1557,9 +1559,9 @@ fn presented<C: Refreshable>(
 /// where that fact enters the signature.
 pub struct PageCx<'a, 'v, P: Page> {
     scope: Scope,
-    cx: &'a mut ViewContext<'v, PageNode<P>>,
+    cx: &'a mut ReactorViewContext<'v, PageNode<P>>,
     subscribed: &'a mut Vec<TypeId>,
-    page: PhantomData<fn() -> P>,
+    page: PhantomData<(&'v (), fn() -> P)>,
 }
 
 impl<P: Page> PageCx<'_, '_, P> {
@@ -1608,6 +1610,11 @@ impl<P: Page> PageCx<'_, '_, P> {
                 tracing::warn!("the page asking for a window is gone; not opened");
             }
         })
+    }
+
+    /// Shows a named application window. See [`crate::show_window`].
+    pub fn show_window(&self, window: crate::Window) -> Callback<()> {
+        crate::run::show(window, Some(self.scope))
     }
 
     /// The navigator over `R` nearest above this page, and a redraw of the
@@ -1669,7 +1676,7 @@ impl<P: Page> Reads for PageCx<'_, '_, P> {
 }
 
 impl<'v, P: Page> std::ops::Deref for PageCx<'_, 'v, P> {
-    type Target = ViewContext<'v, PageNode<P>>;
+    type Target = ReactorViewContext<'v, PageNode<P>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }
@@ -1685,9 +1692,9 @@ impl<P: Page> std::ops::DerefMut for PageCx<'_, '_, P> {
 pub struct LayoutCx<'a, 'v, L: Layout> {
     scope: Scope,
     pass: &'a Pass,
-    cx: &'a mut ViewContext<'v, LayoutNode<L>>,
+    cx: &'a mut ReactorViewContext<'v, LayoutNode<L>>,
     subscribed: &'a mut Vec<TypeId>,
-    layout: PhantomData<fn() -> L>,
+    layout: PhantomData<(&'v (), fn() -> L)>,
 }
 
 impl<L: Layout> LayoutCx<'_, '_, L> {
@@ -1770,6 +1777,11 @@ impl<L: Layout> LayoutCx<'_, '_, L> {
         })
     }
 
+    /// Shows a named application window. See [`crate::show_window`].
+    pub fn show_window(&self, window: crate::Window) -> Callback<()> {
+        crate::run::show(window, Some(self.scope))
+    }
+
     /// See [`PageCx::navigate`].
     pub fn navigate<R: Routable>(&mut self) -> Navigator<R> {
         let nav = navigator::<R>(self.scope);
@@ -1827,7 +1839,7 @@ impl<L: Layout> Reads for LayoutCx<'_, '_, L> {
 }
 
 impl<'v, L: Layout> std::ops::Deref for LayoutCx<'_, 'v, L> {
-    type Target = ViewContext<'v, LayoutNode<L>>;
+    type Target = ReactorViewContext<'v, LayoutNode<L>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }

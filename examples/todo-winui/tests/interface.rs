@@ -1,3 +1,5 @@
+#![cfg(feature = "recording-harness")]
+
 use guinea::app::Harness;
 use guinea::winui::harness::Mounted;
 use todo_core::{Add, Board, Filter, Repository, Screen, Snapshot};

@@ -52,9 +52,9 @@ global-hotkeys = ["guinea-app/global-hotkeys"]
 test-utils = ["guinea-app/test-utils"]
 allocations = ["guinea-core/allocations"]
 perfetto = ["guinea-core/perfetto"]
-# `test-utils`, and each enabled backend's own harness - WinUI and egui -
-# without naming the backend's crate.
-harness = ["test-utils", "guinea-winui?/harness", "guinea-eframe?/harness"]
+# `test-utils` and the egui harness when that backend is enabled.
+harness = ["test-utils", "guinea-eframe?/harness"]
+recording-harness = ["harness", "guinea-winui?/harness"]
 
 [lints]
 workspace = true
@@ -75,4 +75,7 @@ tokio = { workspace = true, features = ["time"] }
 
 [target.'cfg(target_os = "windows")'.dev-dependencies]
 windows-reactor.workspace = true
-guinea-winui = { workspace = true, features = ["harness"] }
+
+[[example]]
+name = "winui_live_fixture"
+required-features = ["winui", "own-runtime"]

@@ -55,8 +55,15 @@ function Test-Fixture([string]$Executable, [string]$PidFile, [scriptblock]$Scena
         if (-not $fixture.WaitForExit(5000)) { throw 'Fixture did not exit after UIA Close' }
         if ($fixture.ExitCode -ne 0) { throw "Fixture exited with code $($fixture.ExitCode)" }
     } finally {
-        if ($fixture -and -not $fixture.HasExited) { $fixture.Kill() }
-        Get-Content -LiteralPath $log
-        Remove-Item -LiteralPath $log
+        try {
+            if ($fixture -and -not $fixture.HasExited) {
+                $fixture.Kill()
+                if (-not $fixture.WaitForExit(5000)) { Write-Warning 'Fixture did not exit after termination' }
+            }
+        } catch {
+            Write-Warning "Could not stop the fixture: $_"
+        }
+        Get-Content -LiteralPath $log -ErrorAction Continue
+        Remove-Item -LiteralPath $log -ErrorAction Continue
     }
 }

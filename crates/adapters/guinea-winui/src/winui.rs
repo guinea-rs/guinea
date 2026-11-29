@@ -1557,9 +1557,9 @@ fn presented<C: Refreshable>(
 /// where that fact enters the signature.
 pub struct PageCx<'a, 'v, P: Page> {
     scope: Scope,
-    cx: &'a mut ViewContext<'v, PageNode<P>>,
+    cx: &'a mut ViewContext<PageNode<P>>,
     subscribed: &'a mut Vec<TypeId>,
-    page: PhantomData<fn() -> P>,
+    page: PhantomData<(&'v (), fn() -> P)>,
 }
 
 impl<P: Page> PageCx<'_, '_, P> {
@@ -1669,7 +1669,7 @@ impl<P: Page> Reads for PageCx<'_, '_, P> {
 }
 
 impl<'v, P: Page> std::ops::Deref for PageCx<'_, 'v, P> {
-    type Target = ViewContext<'v, PageNode<P>>;
+    type Target = ViewContext<PageNode<P>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }
@@ -1685,9 +1685,9 @@ impl<P: Page> std::ops::DerefMut for PageCx<'_, '_, P> {
 pub struct LayoutCx<'a, 'v, L: Layout> {
     scope: Scope,
     pass: &'a Pass,
-    cx: &'a mut ViewContext<'v, LayoutNode<L>>,
+    cx: &'a mut ViewContext<LayoutNode<L>>,
     subscribed: &'a mut Vec<TypeId>,
-    layout: PhantomData<fn() -> L>,
+    layout: PhantomData<(&'v (), fn() -> L)>,
 }
 
 impl<L: Layout> LayoutCx<'_, '_, L> {
@@ -1827,7 +1827,7 @@ impl<L: Layout> Reads for LayoutCx<'_, '_, L> {
 }
 
 impl<'v, L: Layout> std::ops::Deref for LayoutCx<'_, 'v, L> {
-    type Target = ViewContext<'v, LayoutNode<L>>;
+    type Target = ViewContext<LayoutNode<L>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }

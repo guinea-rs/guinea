@@ -33,7 +33,6 @@ pub use navigation::NavigatorExt;
 pub use run::{MAIN, Window, run, window};
 pub use winui::*;
 
-/// The windows-reactor this backend is built on - `windows-reactor-pre`, the
-/// reactor at the windows-rs revision guinea is written against. An
-/// application draws with this one, so its views and guinea's are one type.
+/// The upstream windows-reactor this backend uses. Applications can draw with
+/// this re-export to keep their views on the same Reactor revision as Guinea.
 pub use windows_reactor as reactor;

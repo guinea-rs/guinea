@@ -81,4 +81,12 @@ Test-Fixture $Executable $PidFile {
     $open[0].GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
     $null = Wait-Until 'the auxiliary HWND to close' { -not [FixtureVisibility]::IsWindow($handle) }
     Write-Output 'PASS The named window was shown again with the same HWND and state'
+
+    Invoke-Element $show
+    $reopened = Wait-Until 'the named window to reopen' { $desktop.FindFirst($children, $auxiliaryWindow) }
+    $null = Wait-Until 'the reopened counter to start at zero' { (Find-ById $reopened 'aux-count').Current.Name -eq '0' }
+    $reopenedHandle = [IntPtr]$reopened.Current.NativeWindowHandle
+    $reopened.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+    $null = Wait-Until 'the reopened HWND to close' { -not [FixtureVisibility]::IsWindow($reopenedHandle) }
+    Write-Output 'PASS Closing and reopening the name created a fresh window'
 }

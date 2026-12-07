@@ -16,7 +16,7 @@ miette.workspace = true
 petgraph.workspace = true
 tokio.workspace = true
 serde = { workspace = true, optional = true }
-global-hotkey = { version = "0.10", features = ["serde"], optional = true }
+global-hotkey = { version = "0.11", features = ["serde"], optional = true }
 
 [features]
 default = ["own-runtime"]

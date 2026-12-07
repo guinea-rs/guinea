@@ -52,7 +52,7 @@ inventory = "0.3"
 # --- UI Stack (windows-reactor) ---
 # The published preview and its matching COM bindings.
 windows-reactor = { package = "windows-reactor-pre", version = "0.108.0" }
-windows-core = "0.100.0"
+windows-core = "0.101.0"
 
 # --- UI Stack (the other backends) ---
 # Without their defaults, which pick a renderer: that is the application's
@@ -66,13 +66,13 @@ crossterm = "0.29"
 slint = { version = "1.17", default-features = false }
 slint-build = "1.17"
 i-slint-backend-testing = "1.17"
-windows-sys = "0.61"
+windows-sys = "0.101"
 
 # --- Macros ---
 proc-macro2 = "1.0"
 proc-macro-crate = "3.0"
 quote = "1.0"
-syn = "2.0"
+syn = "3.0"
 winnow = "1.0"
 
 # --- Async ---
@@ -83,7 +83,7 @@ pin-project-lite = "0.2"
 # --- Serialization & Data ---
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0.149"
-toml = "0.9.8"
+toml = "1.1.4"
 slotmap = "1.1.1"
 
 # --- Logging & Diagnostics ---
@@ -99,7 +99,7 @@ miette = { version = "7.6.0", default-features = false, features = ["fancy-no-sy
 arc-swap = "1.7.1"
 derive_more = "2.1.1"
 once_cell = "1.21.3"
-parking_lot = "0.12.5"
+parking_lot = "0.13.0"
 petgraph = { version = "0.8.3", default-features = false, features = ["std"] }
 walkdir = "2.5.0"
 

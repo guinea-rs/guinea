@@ -458,7 +458,7 @@ impl Component for Chrome {
             window.keep(NativeWindow { handle, root: root_id });
             match crate::presentation::Observation::install(handle, window) {
                 Ok(observation) => window.keep(observation),
-                Err(error) => tracing::warn!(%error, "observing window presentation"),
+                Err(error) => tracing::warn!(%error, "observing native window"),
             }
             Heard::WindowReady
         });

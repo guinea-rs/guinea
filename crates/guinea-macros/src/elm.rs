@@ -34,6 +34,7 @@ pub enum Kind {
 pub enum Model {
     Elm,
     Immediate,
+    Entity,
 }
 
 pub fn node_impl(item: TokenStream1, kind: Kind, package: &str, facade: &str, model: Model) -> TokenStream1 {
@@ -115,23 +116,45 @@ pub fn node_impl(item: TokenStream1, kind: Kind, package: &str, facade: &str, mo
         Kind::Layout => (quote!(Layout), quote!(install_layout)),
     };
 
-    let message = match model {
-        Model::Elm => quote!(type Message = <Self as #adapter::#trait_name>::Message;),
-        Model::Immediate => quote!(),
-    };
+    let mountable = match model {
+        Model::Elm => quote! {
+            impl #impl_generics #adapter::Mountable for #node #where_clause {
+                type Params = <Self as #adapter::#trait_name>::Params;
+                type Message = <Self as #adapter::#trait_name>::Message;
 
-    let mountable = quote! {
-        impl #impl_generics #adapter::Mountable for #node #where_clause {
-            type Params = <Self as #adapter::#trait_name>::Params;
-            #message
-
-            fn install(
-                cx: &#adapter::FeatureInitContext,
-                params: &Self::Params,
-            ) -> #gc::__private::anyhow::Result<()> {
-                #adapter::#install::<Self>(cx, params)
+                fn install(
+                    cx: &#adapter::FeatureInitContext,
+                    params: &Self::Params,
+                ) -> #gc::__private::anyhow::Result<()> {
+                    #adapter::#install::<Self>(cx, params)
+                }
             }
-        }
+        },
+        Model::Immediate => quote! {
+            impl #impl_generics #adapter::Mountable for #node #where_clause {
+                type Params = <Self as #adapter::#trait_name>::Params;
+
+                fn install(
+                    cx: &#adapter::FeatureInitContext,
+                    params: &Self::Params,
+                ) -> #gc::__private::anyhow::Result<()> {
+                    #adapter::#install::<Self>(cx, params)
+                }
+            }
+        },
+        Model::Entity => quote! {
+            impl #impl_generics #adapter::Mountable for #node #where_clause {
+                type Params = <Self as #adapter::#trait_name>::Params;
+
+                fn install(
+                    gpui: &mut #adapter::gpui::App,
+                    cx: &#adapter::FeatureInitContext,
+                    params: &Self::Params,
+                ) -> #gc::__private::anyhow::Result<()> {
+                    #adapter::#install::<Self>(gpui, cx, params)
+                }
+            }
+        },
     };
 
     quote!(#item #mountable #declaration).into()

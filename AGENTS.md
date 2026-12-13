@@ -24,7 +24,7 @@ crates/guinea-trace      the causal trace and the JSON log layer
 crates/guinea-mark       names for what tests and tools reach for on screen
 crates/guinea-meta*      app.toml read at build time, its constants at run time
 crates/guinea-codegen    for build.rs: inputs read and watched, files written only when they change
-crates/adapters/*        backends: winui (the main one), iced, eframe, ratatui, slint
+crates/adapters/*        backends: winui (the main one), iced, eframe, gpui, ratatui, slint
 crates/guinea            the facade users depend on: re-exports and the tests across crates
 crates/vendor/*          pre-release windows-rs crates the WinUI backend builds on
 examples/                todo-core and five todo frontends, each its own workspace
@@ -39,9 +39,10 @@ Plugins - settings, window geometry, localisation, devtools - live in
 
 ## Toolchain and build profiles
 
-Ordinary local and CI builds use the exact Rust 1.99.1 toolchain, including
-standalone examples and vendored workspaces. The published MSRV remains 1.95;
-MSRV validation is a separate compatibility check, not the normal compiler.
+Ordinary local and CI builds use the exact Rust 1.100.0 toolchain, including
+standalone examples and vendored workspaces. The published MSRV remains 1.95
+(1.100 for `guinea-gpui`, matching gpui); MSRV validation is a separate
+compatibility check, not the normal compiler.
 Dev, test, release and bench profiles disable debug information (`debug = 0`).
 Enable symbols explicitly for a debugging or profiling session only; do not
 change global cache settings or remove existing build artifacts as part of this.

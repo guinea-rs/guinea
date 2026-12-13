@@ -574,6 +574,32 @@ pub fn winui_layout(_attr: TokenStream, item: TokenStream) -> TokenStream {
     elm::node_impl(item, elm::Kind::Layout, "guinea-winui", "winui", elm::Model::Elm)
 }
 
+/// Writes down what a `Page` in the gpui backend left out, and the hidden
+/// `Mountable` that `cx.mount::<Services>(&params)` takes.
+///
+/// ```ignore
+/// #[page]
+/// impl Page for Services {
+///     type Params = u32;
+///
+///     fn install(cx: &Install<u32>) -> anyhow::Result<Self> { .. }
+///     fn render(&mut self, cx: &mut PageCx<'_, '_, Self>) -> impl IntoElement { .. }
+/// }
+/// ```
+///
+/// An omitted `Params` becomes `()`, and an omitted `install` starts from
+/// `Default`.
+#[proc_macro_attribute]
+pub fn gpui_page(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    elm::node_impl(item, elm::Kind::Page, "guinea-gpui", "gpui", elm::Model::Entity)
+}
+
+/// [`gpui_page`] for a layout.
+#[proc_macro_attribute]
+pub fn gpui_layout(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    elm::node_impl(item, elm::Kind::Layout, "guinea-gpui", "gpui", elm::Model::Entity)
+}
+
 /// Declares an actor's manifest:
 ///
 /// ```

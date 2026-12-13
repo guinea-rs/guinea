@@ -8,6 +8,104 @@ use guinea::app::Harness;
 use guinea::prelude::*;
 use guinea::winui::harness::Mounted;
 
+mod window_area {
+    use super::*;
+    use guinea::app::roots::Root;
+    use guinea::app::windows::Size;
+    use std::cell::Cell;
+
+    thread_local! { static DRAWS: Cell<usize> = const { Cell::new(0) }; }
+
+    //@show winui: window breakpoints
+    use guinea::app::windows::Breakpoint;
+    use guinea::winui::reactor::{TextBlock, View};
+    use guinea::winui::{Layout, LayoutCx, layout};
+
+    #[derive(Clone, Copy, PartialEq, Eq)]
+    enum Width {
+        Compact,
+        Regular,
+        Wide,
+    }
+
+    impl Breakpoint for Width {
+        fn for_width(width: f64) -> Self {
+            match width {
+                width if width >= 960.0 => Self::Wide,
+                width if width >= 640.0 => Self::Regular,
+                _ => Self::Compact,
+            }
+        }
+    }
+
+    #[derive(Default)]
+    struct Responsive;
+
+    #[layout]
+    impl Layout for Responsive {
+        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+            //@hide
+            DRAWS.update(|draws| draws + 1);
+            //@unhide
+            let width = cx.window_breakpoint::<Width>().unwrap_or(Width::Compact);
+            let label = match width {
+                Width::Compact => "Compact",
+                Width::Regular => "Regular",
+                Width::Wide => "Wide",
+            };
+            TextBlock::new().text(label).into()
+        }
+    }
+    //@show-end
+
+    #[derive(Default)]
+    struct Dimensions;
+
+    #[guinea::winui::page]
+    impl guinea::winui::Page for Dimensions {
+        fn view(&self, cx: &mut guinea::winui::PageCx<'_, '_, Self>) -> View {
+            let text = cx.window_area().map_or_else(
+                || "Waiting for size".to_owned(),
+                |area| format!("{} × {}", area.width, area.height),
+            );
+            TextBlock::new().text(text).into()
+        }
+    }
+
+    #[guinea::test(iterations = 4)]
+    fn resize_window_updates_its_dimensions_and_only_redraws_at_category_changes(h: &mut Harness) {
+        let secondary = Root::under(&h.application());
+        let mut first = Mounted::<Responsive>::mount(h.child(), ()).unwrap();
+        let mut dimensions = Mounted::<Dimensions>::mount(h.child(), ()).unwrap();
+        let mut second = Mounted::<Responsive>::mount(h.over(secondary.scope()).child(), ()).unwrap();
+
+        assert!(first.find_text("Compact").is_some());
+        assert!(dimensions.find_text("Waiting for size").is_some());
+        assert!(second.find_text("Compact").is_some());
+
+        first.set_window_area(Size { width: 640.0, height: 480.0 });
+        dimensions.settle();
+        assert!(first.find_text("Regular").is_some());
+        assert!(dimensions.find_text("640 × 480").is_some());
+
+        let draws = DRAWS.get();
+        first.set_window_area(Size { width: 710.0, height: 481.0 });
+        dimensions.settle();
+        second.settle();
+        assert_eq!(DRAWS.get(), draws);
+        assert!(dimensions.find_text("710 × 481").is_some());
+        assert!(second.find_text("Compact").is_some());
+
+        first.set_window_area(Size { width: 960.0, height: 481.0 });
+        assert!(first.find_text("Wide").is_some());
+        assert_eq!(DRAWS.get(), draws + 1);
+        second.set_window_area(Size { width: 640.0, height: 481.0 });
+        first.settle();
+        assert!(first.find_text("Wide").is_some());
+        assert!(second.find_text("Regular").is_some());
+    }
+}
+
 mod counting {
     use super::*;
 

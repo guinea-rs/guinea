@@ -374,6 +374,61 @@ The executable's entry point calls the backend's `run(app)` to open the
 window and enter its event loop. The tests below call `app` too, but mount
 the returned window without starting an operating-system event loop.
 
+## Window size and breakpoints
+
+Use `cx.window_area()` in a page or layout to read its window's client size in
+logical pixels and redraw when that size changes. The size belongs to that
+window, so two windows can choose different layouts.
+
+Use `cx.window_breakpoint::<Width>()` when the view only needs a width category.
+Define the categories and their thresholds in the application. The view
+redraws on changes between categories.
+
+Both methods return `None` until the backend reports a measurement. The
+example starts with the compact layout. WinUI currently reports the size and
+keeps its last measurement while the window is minimized.
+
+<!-- shown: winui: window breakpoints -->
+```rust
+use guinea::app::windows::Breakpoint;
+use guinea::winui::reactor::{TextBlock, View};
+use guinea::winui::{Layout, LayoutCx, layout};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Width {
+    Compact,
+    Regular,
+    Wide,
+}
+
+impl Breakpoint for Width {
+    fn for_width(width: f64) -> Self {
+        match width {
+            width if width >= 960.0 => Self::Wide,
+            width if width >= 640.0 => Self::Regular,
+            _ => Self::Compact,
+        }
+    }
+}
+
+#[derive(Default)]
+struct Responsive;
+
+#[layout]
+impl Layout for Responsive {
+    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        let width = cx.window_breakpoint::<Width>().unwrap_or(Width::Compact);
+        let label = match width {
+            Width::Compact => "Compact",
+            Width::Regular => "Regular",
+            Width::Wide => "Wide",
+        };
+        TextBlock::new().text(label).into()
+    }
+}
+```
+<!-- /shown -->
+
 ## Native content in hidden windows (WinUI)
 
 `cx.when_presented` calls the closure only while the window is visible and not

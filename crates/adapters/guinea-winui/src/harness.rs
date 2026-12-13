@@ -428,6 +428,15 @@ impl<'h, S: Mountable> Mounted<'h, S> {
 }
 
 impl<'h, S: 'static> Mounted<'h, S> {
+    /// Reports a logical client size to this window and settles its views.
+    pub fn set_window_area(&mut self, size: guinea_app::app::windows::Size) {
+        guinea_app::app::windows::set_window_area(
+            self.window.unwrap_or_else(|| self.segment.scope()),
+            size,
+        );
+        self.settle();
+    }
+
     /// Changes whether this window is presented and settles its views.
     /// The scope and producers remain alive; views using `when_presented`
     /// remove their native content while false and rebuild when true.

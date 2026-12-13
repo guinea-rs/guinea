@@ -376,6 +376,61 @@ fn app(_app: &mut FeatureBuilder) -> anyhow::Result<Window> {
 открывает окно и запускает цикл событий. Тесты ниже тоже вызывают `app`,
 но монтируют возвращённое окно без системного цикла событий.
 
+## Размер окна и брейкпоинты
+
+`cx.window_area()` возвращает размер клиентской области окна в логических
+пикселях. Страница или лейаут обновляется при изменении размера. У каждого окна
+свой размер, поэтому два окна могут выбрать разную раскладку.
+
+Если представлению нужна только категория ширины, используй
+`cx.window_breakpoint::<Width>()`. Категории и пороги задаёт приложение.
+Представление обновляется при переходе между категориями.
+
+До первого измерения оба метода возвращают `None`. Пример начинает с компактной
+раскладки. Сейчас измерения передаёт WinUI. При сворачивании сохраняется
+последний известный размер.
+
+<!-- shown: winui: window breakpoints -->
+```rust
+use guinea::app::windows::Breakpoint;
+use guinea::winui::reactor::{TextBlock, View};
+use guinea::winui::{Layout, LayoutCx, layout};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Width {
+    Compact,
+    Regular,
+    Wide,
+}
+
+impl Breakpoint for Width {
+    fn for_width(width: f64) -> Self {
+        match width {
+            width if width >= 960.0 => Self::Wide,
+            width if width >= 640.0 => Self::Regular,
+            _ => Self::Compact,
+        }
+    }
+}
+
+#[derive(Default)]
+struct Responsive;
+
+#[layout]
+impl Layout for Responsive {
+    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        let width = cx.window_breakpoint::<Width>().unwrap_or(Width::Compact);
+        let label = match width {
+            Width::Compact => "Compact",
+            Width::Regular => "Regular",
+            Width::Wide => "Wide",
+        };
+        TextBlock::new().text(label).into()
+    }
+}
+```
+<!-- /shown -->
+
 ## Нативное содержимое скрытого окна (WinUI)
 
 `cx.when_presented` вызывает замыкание, только когда окно видно и не свёрнуто.

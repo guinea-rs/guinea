@@ -23,6 +23,7 @@ use guinea_core::scope::{Reducer, Scope};
 use guinea_core::trace::Cause;
 
 use guinea_app::app::AppContext;
+use guinea_app::app::windows::{self, Breakpoint, Size, WindowAreaWatch};
 use guinea_app::feature::{FeatureInitContext, Install};
 use guinea_router::mount::{Outlet, Pass, Reads, binding, navigator};
 use guinea_router::navigator::{Navigator, Routable};
@@ -1552,6 +1553,40 @@ fn presented<C: Refreshable>(
 
 type ReactorViewContext<'v, C> = ViewContext<'v, C>;
 
+struct WindowAreaSubscription;
+struct WindowBreakpointSubscription<B>(PhantomData<B>);
+
+fn watch_window_value<K, T, C>(
+    scope: Scope,
+    cx: &mut ReactorViewContext<'_, C>,
+    subscribed: &mut Vec<TypeId>,
+    current: T,
+    watch: impl FnOnce(Scope, Box<dyn Fn(T)>) -> WindowAreaWatch + 'static,
+) -> T
+where
+    K: 'static,
+    T: Copy + PartialEq + 'static,
+    C: Refreshable,
+{
+    if !subscribed.contains(&TypeId::of::<K>()) {
+        subscribed.push(TypeId::of::<K>());
+        let refresher = Refresher::of(cx);
+        cx.use_effect_guard(std::any::type_name::<K>(), scope, move || {
+            // A resize between the read and effect commit must still be observed.
+            let last = std::cell::Cell::new(current);
+            watch(
+                scope,
+                Box::new(move |value| {
+                    if last.replace(value) != value {
+                        refresher.refresh();
+                    }
+                }),
+            )
+        });
+    }
+    current
+}
+
 /// What a page's view is handed.
 ///
 /// Carries the page type, not because rendering needs it, but because reading
@@ -1565,6 +1600,30 @@ pub struct PageCx<'a, 'v, P: Page> {
 }
 
 impl<P: Page> PageCx<'_, '_, P> {
+    /// The window's measured client size in logical pixels. The page redraws
+    /// when it changes. Returns `None` until the backend measures the window.
+    pub fn window_area(&mut self) -> Option<Size> {
+        watch_window_value::<WindowAreaSubscription, _, _>(
+            self.scope,
+            self.cx,
+            self.subscribed,
+            windows::window_area(self.scope),
+            windows::watch_window_area,
+        )
+    }
+
+    /// The window's width category. A resize only invalidates this read when
+    /// the category changes. The first measurement also invalidates it.
+    pub fn window_breakpoint<B: Breakpoint>(&mut self) -> Option<B> {
+        watch_window_value::<WindowBreakpointSubscription<B>, _, _>(
+            self.scope,
+            self.cx,
+            self.subscribed,
+            windows::window_breakpoint(self.scope),
+            windows::watch_window_breakpoint,
+        )
+    }
+
     /// Builds native content only while this window is visible and not minimized.
     /// Hidden windows receive an empty view; presentation changes redraw the page.
     /// The closure uses this same context. Setup before this call still runs, and
@@ -1698,6 +1757,28 @@ pub struct LayoutCx<'a, 'v, L: Layout> {
 }
 
 impl<L: Layout> LayoutCx<'_, '_, L> {
+    /// See [`PageCx::window_area`].
+    pub fn window_area(&mut self) -> Option<Size> {
+        watch_window_value::<WindowAreaSubscription, _, _>(
+            self.scope,
+            self.cx,
+            self.subscribed,
+            windows::window_area(self.scope),
+            windows::watch_window_area,
+        )
+    }
+
+    /// See [`PageCx::window_breakpoint`].
+    pub fn window_breakpoint<B: Breakpoint>(&mut self) -> Option<B> {
+        watch_window_value::<WindowBreakpointSubscription<B>, _, _>(
+            self.scope,
+            self.cx,
+            self.subscribed,
+            windows::window_breakpoint(self.scope),
+            windows::watch_window_breakpoint,
+        )
+    }
+
     /// See [`PageCx::when_presented`]. Keep persistent setup and mounts outside
     /// the closure when they must continue while native content is absent.
     pub fn when_presented(&mut self, view: impl FnOnce(&mut Self) -> View) -> View {

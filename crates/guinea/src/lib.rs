@@ -6,7 +6,8 @@
 //! file needs is one import, `use guinea::prelude::*;`.
 //!
 //! A backend arrives as a feature, under its own name: `guinea::winui`,
-//! `guinea::ratatui`, `guinea::slint`, `guinea::eframe`, `guinea::iced`.
+//! `guinea::ratatui`, `guinea::slint`, `guinea::eframe`, `guinea::gpui`,
+//! `guinea::iced`.
 //! Several may be enabled at once; nothing here picks one.
 //!
 //! With no backend at all what is left is navigation and mounting, the
@@ -51,6 +52,9 @@ pub use guinea_slint as slint;
 
 #[cfg(feature = "eframe")]
 pub use guinea_eframe as eframe;
+
+#[cfg(feature = "gpui")]
+pub use guinea_gpui as gpui;
 
 #[cfg(feature = "iced")]
 pub use guinea_iced as iced;

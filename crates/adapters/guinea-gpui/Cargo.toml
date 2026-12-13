@@ -1,0 +1,37 @@
+[package]
+name = "guinea-gpui"
+description = "guinea on gpui: scoped features, reducers and routing inside native gpui entities"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.100"
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+guinea-core.workspace = true
+guinea-app.workspace = true
+guinea-router.workspace = true
+guinea-macros.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+futures.workspace = true
+
+gpui = { workspace = true, default-features = false }
+gpui_platform = { workspace = true }
+
+[features]
+default = ["font-kit", "wayland", "x11"]
+font-kit = ["gpui_platform/font-kit"]
+wayland = ["gpui/wayland", "gpui_platform/wayland"]
+x11 = ["gpui/x11", "gpui_platform/x11"]
+test-support = ["gpui/test-support", "gpui_platform/test-support"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+guinea-core = { workspace = true, features = ["test-utils"] }
+guinea-app = { workspace = true, features = ["test-utils"] }
+gpui = { workspace = true, features = ["test-support"] }
+gpui_platform = { workspace = true, features = ["test-support"] }
+tokio = { workspace = true, features = ["time"] }

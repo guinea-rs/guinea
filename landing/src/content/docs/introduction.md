@@ -20,7 +20,7 @@ As the application grows, the same questions come up:
 
 guinea provides a structure for that application. It connects the interface
 to application logic and manages resource lifetimes. The interface itself
-stays in the chosen toolkit: WinUI, iced, egui, ratatui or Slint.
+stays in the chosen toolkit: WinUI, iced, egui, gpui, ratatui or Slint.
 
 ## What guinea is
 

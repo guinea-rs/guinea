@@ -1,12 +1,14 @@
-//! Native visibility observation without changing the window procedure owner.
-use guinea_app::app::windows::set_presentation;
+//! Native window observations without changing the window procedure owner.
+use guinea_app::app::windows::{Size, set_presentation, set_window_area};
 use guinea_core::scope::Scope;
 use windows_sys::Win32::{
-    Foundation::{HWND, LPARAM, LRESULT, WPARAM},
+    Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM},
     UI::{
+        HiDpi::GetDpiForWindow,
         Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass},
         WindowsAndMessaging::{
-            IsIconic, IsWindowVisible, WM_NCDESTROY, WM_SHOWWINDOW, WM_SIZE, WM_WINDOWPOSCHANGED,
+            GetClientRect, IsIconic, IsWindowVisible, WM_DPICHANGED, WM_NCDESTROY,
+            WM_SHOWWINDOW, WM_SIZE, WM_WINDOWPOSCHANGED,
         },
     },
 };
@@ -43,12 +45,34 @@ impl Drop for Observation {
 }
 fn publish(hwnd: HWND, scope: Scope) {
     if scope.is_alive() {
+        if let Some(size) = client_area(hwnd) {
+            set_window_area(scope, size);
+        }
         set_presentation(
             scope,
             unsafe { IsWindowVisible(hwnd) } != 0,
             unsafe { IsIconic(hwnd) } != 0,
         );
     }
+}
+
+fn client_area(hwnd: HWND) -> Option<Size> {
+    if unsafe { IsIconic(hwnd) } != 0 {
+        return None;
+    }
+    let mut rect = RECT::default();
+    if unsafe { GetClientRect(hwnd, &mut rect) } == 0 {
+        return None;
+    }
+    let dpi = unsafe { GetDpiForWindow(hwnd) };
+    if dpi == 0 {
+        return None;
+    }
+    let scale = f64::from(dpi) / 96.0;
+    Some(Size {
+        width: f64::from(rect.right - rect.left) / scale,
+        height: f64::from(rect.bottom - rect.top) / scale,
+    })
 }
 unsafe extern "system" fn observe(
     hwnd: HWND,
@@ -69,7 +93,7 @@ unsafe extern "system" fn observe(
     let result = unsafe { DefSubclassProc(hwnd, msg, w, l) };
     if matches!(
         msg,
-        WM_SHOWWINDOW | WM_SIZE | WM_WINDOWPOSCHANGED | WM_NCDESTROY
+        WM_SHOWWINDOW | WM_SIZE | WM_WINDOWPOSCHANGED | WM_DPICHANGED | WM_NCDESTROY
     ) {
         let reported = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if msg == WM_NCDESTROY {
@@ -81,7 +105,7 @@ unsafe extern "system" fn observe(
             }
         }));
         if reported.is_err() {
-            tracing::error!("window presentation callback panicked");
+            tracing::error!("window observation callback panicked");
         }
     }
     result
@@ -128,6 +152,17 @@ mod tests {
         }
         let _window = Window(hwnd);
         let observation = Observation::install(hwnd, root.scope()).unwrap();
+        let width = |physical| f64::from(physical) * 96.0 / f64::from(unsafe { GetDpiForWindow(hwnd) });
+        let area = || guinea_app::app::windows::window_area(root.scope());
+        assert_eq!(area().unwrap().width, width(1));
+        assert_ne!(
+            unsafe { SetWindowPos(hwnd, null_mut(), 0, 0, 640, 480, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) },
+            0,
+        );
+        let resized = area().unwrap();
+        assert!((resized.width - width(640)).abs() < 1e-9);
+        assert!((resized.height - width(480)).abs() < 1e-9);
+        assert_eq!(unsafe { IsWindowVisible(hwnd) }, 0);
         let seen = Rc::new(RefCell::new(Vec::new()));
         let copy = seen.clone();
         ScopeContext::new(root.scope().child())
@@ -138,6 +173,7 @@ mod tests {
             ShowWindow(hwnd, SW_SHOWMINNOACTIVE);
             ShowWindow(hwnd, SW_HIDE);
         }
+        assert_eq!(area(), Some(resized), "minimizing must retain the last client size");
         assert_eq!(&*seen.borrow(), &[false, true, false]);
         unsafe {
             ShowWindow(hwnd, SW_SHOWNOACTIVATE);

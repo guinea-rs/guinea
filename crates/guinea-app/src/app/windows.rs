@@ -13,11 +13,21 @@
 //! have the concept. Same here: a shell answers [`Unsupported`] rather than
 //! forcing every contract down to what the poorest backend can do.
 
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
+use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
 use guinea_core::actor::event_bus::Event;
+use guinea_core::scope::Scope;
 
 use super::roots::RootId;
+
+mod area;
+pub use area::{
+    Breakpoint, WindowAreaWatch, set_window_area, watch_window_area, watch_window_breakpoint,
+    window_area, window_breakpoint,
+};
 
 /// Size in logical pixels - what the application asked for, before the
 /// display's scale factor is applied.
@@ -440,41 +450,96 @@ mod tests {
 }
 
 #[derive(Clone)]
-struct Presentation(std::rc::Rc<PresentationState>);
-type PresentationListeners = std::cell::RefCell<std::collections::BTreeMap<u64, std::rc::Rc<dyn Fn(bool)>>>;
-struct PresentationState {
-    current: std::cell::Cell<bool>,
-    revision: std::cell::Cell<u64>,
-    next: std::cell::Cell<u64>,
-    listeners: PresentationListeners,
+struct Presentation(Rc<WindowSignal<bool>>);
+
+type Listeners<T> = RefCell<BTreeMap<u64, Rc<dyn Fn(T)>>>;
+
+struct WindowSignal<T> {
+    current: Cell<T>,
+    revision: Cell<u64>,
+    next: Cell<u64>,
+    listeners: Listeners<T>,
 }
 
-/// A component-owned subscription to its window's presentation state.
-/// Dropping it removes the listener. It does not keep the window alive.
-#[must_use = "dropping the watch stops presentation notifications"]
-pub struct PresentationWatch {
-    state: std::rc::Weak<PresentationState>,
+struct SignalWatch<T> {
+    state: Weak<WindowSignal<T>>,
     id: u64,
 }
 
-impl Drop for PresentationWatch {
+impl<T> Drop for SignalWatch<T> {
     fn drop(&mut self) {
         if let Some(state) = self.state.upgrade() {
             state.listeners.borrow_mut().remove(&self.id);
         }
     }
 }
-fn presentation(scope: guinea_core::scope::Scope) -> Presentation {
+
+impl<T: Copy + PartialEq + 'static> WindowSignal<T> {
+    fn new(current: T) -> Self {
+        Self {
+            current: Cell::new(current),
+            revision: Cell::new(0),
+            next: Cell::new(0),
+            listeners: Default::default(),
+        }
+    }
+
+    fn set(&self, scope: Scope, current: T) {
+        if self.current.replace(current) == current {
+            return;
+        }
+        let revision = self.revision.get().wrapping_add(1);
+        self.revision.set(revision);
+        let listeners: Vec<_> = self
+            .listeners
+            .borrow()
+            .iter()
+            .map(|(id, callback)| (*id, callback.clone()))
+            .collect();
+        for (id, callback) in listeners {
+            // A listener may report a newer value or tear down the window.
+            if self.revision.get() != revision || !scope.is_alive() {
+                break;
+            }
+            let active = self.listeners.borrow().contains_key(&id);
+            if active {
+                callback(current);
+            }
+        }
+    }
+
+    fn watch(self: &Rc<Self>, scope: Scope, callback: impl Fn(T) + 'static) -> SignalWatch<T> {
+        let id = self.next.get();
+        self.next.set(id.checked_add(1).expect("too many window observers"));
+        let last = Cell::new(None);
+        let callback: Rc<dyn Fn(T)> = Rc::new(move |value| {
+            if scope.is_alive() && last.replace(Some(value)) != Some(value) {
+                callback(value);
+            }
+        });
+        self.listeners.borrow_mut().insert(id, callback.clone());
+        let watch = SignalWatch {
+            state: Rc::downgrade(self),
+            id,
+        };
+        callback(self.current.get());
+        watch
+    }
+}
+
+/// A component-owned subscription to its window's presentation state.
+/// Dropping it removes the listener. It does not keep the window alive.
+#[must_use = "dropping the watch stops presentation notifications"]
+pub struct PresentationWatch {
+    _watch: SignalWatch<bool>,
+}
+
+fn presentation(scope: Scope) -> Presentation {
     let root = super::roots::own(scope).expect("window presentation requires a window root");
     if let Some(state) = root.try_kept::<Presentation, _>(|state| state.clone()) {
         return state;
     }
-    let state = Presentation(std::rc::Rc::new(PresentationState {
-        current: std::cell::Cell::new(true),
-        revision: std::cell::Cell::new(0),
-        next: std::cell::Cell::new(0),
-        listeners: Default::default(),
-    }));
+    let state = Presentation(Rc::new(WindowSignal::new(true)));
     root.keep(state.clone());
     state
 }
@@ -482,67 +547,30 @@ fn presentation(scope: guinea_core::scope::Scope) -> Presentation {
 /// Whether the window owning `scope` is visible and not minimized.
 /// Defaults to true until its backend reports native state.
 /// Panics when `scope` does not belong to a window root.
-pub fn is_presented(scope: guinea_core::scope::Scope) -> bool {
+pub fn is_presented(scope: Scope) -> bool {
     presentation(scope).0.current.get()
 }
 /// Reports a shell's window state. Presented means visible and not minimized.
 /// Call on the window's UI thread; repeated values are ignored. Roots default
 /// to presented until the shell reports their native state.
 /// This does not sleep scopes or change routing.
-pub fn set_presentation(scope: guinea_core::scope::Scope, visible: bool, minimized: bool) {
+pub fn set_presentation(scope: Scope, visible: bool, minimized: bool) {
     if !scope.is_alive() {
         return;
     }
-    let state = presentation(scope).0;
-    let current = visible && !minimized;
-    if state.current.replace(current) == current {
-        return;
-    }
-    let revision = state.revision.get().wrapping_add(1);
-    state.revision.set(revision);
-    let listeners: Vec<_> = state
-        .listeners
-        .borrow()
-        .iter()
-        .map(|(id, callback)| (*id, callback.clone()))
-        .collect();
-    for (id, callback) in listeners {
-        if state.revision.get() != revision || !scope.is_alive() {
-            break;
-        }
-        let active = state.listeners.borrow().contains_key(&id);
-        if active {
-            callback(current);
-        }
-    }
+    presentation(scope).0.set(scope, visible && !minimized);
 }
 /// Watches the owning window on its UI thread, initially reporting its current
 /// state and then distinct changes. Removed scopes receive no further calls.
 /// Keep the returned guard for as long as notifications are needed.
 /// Panics when `scope` does not belong to a window root.
-pub fn watch_presentation(
-    scope: guinea_core::scope::Scope,
-    callback: impl Fn(bool) + 'static,
-) -> PresentationWatch {
-    let state = presentation(scope).0;
-    let id = state.next.get();
-    state.next.set(
-        id.checked_add(1)
-            .expect("too many window presentation listeners"),
-    );
-    let last = std::cell::Cell::new(None);
-    let callback: std::rc::Rc<dyn Fn(bool)> = std::rc::Rc::new(move |value| {
-        if scope.is_alive() && last.replace(Some(value)) != Some(value) {
-            callback(value);
-        }
-    });
-    state.listeners.borrow_mut().insert(id, callback.clone());
-    let watch = PresentationWatch { state: std::rc::Rc::downgrade(&state), id };
-    callback(state.current.get());
-    watch
+pub fn watch_presentation(scope: Scope, callback: impl Fn(bool) + 'static) -> PresentationWatch {
+    PresentationWatch {
+        _watch: presentation(scope).0.watch(scope, callback),
+    }
 }
 
-pub(crate) fn on_presented(scope: guinea_core::scope::Scope, callback: impl Fn(bool) + 'static) {
+pub(crate) fn on_presented(scope: Scope, callback: impl Fn(bool) + 'static) {
     let watch = watch_presentation(scope, callback);
     scope.on_teardown(move || drop(watch));
 }

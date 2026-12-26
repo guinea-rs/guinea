@@ -53,8 +53,8 @@ inventory = "0.3"
 
 # --- UI Stack (windows-reactor) ---
 # The published preview and its matching COM bindings.
-windows-reactor = { package = "windows-reactor-pre", version = "0.108.0" }
-windows-core = "0.100.0"
+windows-reactor = { version = "0.101.0", git = "https://github.com/microsoft/windows-rs.git", rev = "cdb96e7fe28ed59414ae756b7f5bd627a6d6f189" }
+windows-core = { version = "0.101.0", git = "https://github.com/microsoft/windows-rs.git", rev = "cdb96e7fe28ed59414ae756b7f5bd627a6d6f189" }
 
 # --- UI Stack (the other backends) ---
 # Without their defaults, which pick a renderer: that is the application's

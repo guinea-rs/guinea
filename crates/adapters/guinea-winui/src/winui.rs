@@ -1551,14 +1551,14 @@ fn presented<C: Refreshable>(
     current
 }
 
-type ReactorViewContext<'v, C> = ViewContext<'v, C>;
+type ReactorViewContext<C> = ViewContext<C>;
 
 struct WindowAreaSubscription;
 struct WindowBreakpointSubscription<B>(PhantomData<B>);
 
 fn watch_window_value<K, T, C>(
     scope: Scope,
-    cx: &mut ReactorViewContext<'_, C>,
+    cx: &mut ReactorViewContext<C>,
     subscribed: &mut Vec<TypeId>,
     current: T,
     watch: impl FnOnce(Scope, Box<dyn Fn(T)>) -> WindowAreaWatch + 'static,
@@ -1594,7 +1594,7 @@ where
 /// where that fact enters the signature.
 pub struct PageCx<'a, 'v, P: Page> {
     scope: Scope,
-    cx: &'a mut ReactorViewContext<'v, PageNode<P>>,
+    cx: &'a mut ReactorViewContext<PageNode<P>>,
     subscribed: &'a mut Vec<TypeId>,
     page: PhantomData<(&'v (), fn() -> P)>,
 }
@@ -1735,7 +1735,7 @@ impl<P: Page> Reads for PageCx<'_, '_, P> {
 }
 
 impl<'v, P: Page> std::ops::Deref for PageCx<'_, 'v, P> {
-    type Target = ReactorViewContext<'v, PageNode<P>>;
+    type Target = ReactorViewContext<PageNode<P>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }
@@ -1751,7 +1751,7 @@ impl<P: Page> std::ops::DerefMut for PageCx<'_, '_, P> {
 pub struct LayoutCx<'a, 'v, L: Layout> {
     scope: Scope,
     pass: &'a Pass,
-    cx: &'a mut ReactorViewContext<'v, LayoutNode<L>>,
+    cx: &'a mut ReactorViewContext<LayoutNode<L>>,
     subscribed: &'a mut Vec<TypeId>,
     layout: PhantomData<(&'v (), fn() -> L)>,
 }
@@ -1920,7 +1920,7 @@ impl<L: Layout> Reads for LayoutCx<'_, '_, L> {
 }
 
 impl<'v, L: Layout> std::ops::Deref for LayoutCx<'_, 'v, L> {
-    type Target = ReactorViewContext<'v, LayoutNode<L>>;
+    type Target = ReactorViewContext<LayoutNode<L>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }

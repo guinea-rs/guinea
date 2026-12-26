@@ -17,8 +17,8 @@ tracing.workspace = true
 serde = { workspace = true, optional = true }
 
 [features]
-# Run the recording suite with Reactor's test API enabled.
-harness = ["guinea-app/test-utils", "dep:serde", "windows-reactor/test"]
+# Legacy recording harness; upstream windows-reactor does not expose its test API.
+harness = ["guinea-app/test-utils", "dep:serde"]
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-reactor.workspace = true

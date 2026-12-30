@@ -1381,7 +1381,7 @@ impl<'h, R: Routable> Mounted<'h, R> {
     /// #         ctx.install::<Listed>(&())?;
     /// #         Ok(Self)
     /// #     }
-    /// #     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    /// #     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
     /// #         let (listing, _) = cx.read::<Listing>();
     /// #         match listing.loaded {
     /// #             true => TextBlock::new().text("processes").into(),
@@ -1393,7 +1393,7 @@ impl<'h, R: Routable> Mounted<'h, R> {
     /// # struct Services;
     /// # #[page]
     /// # impl Page for Services {
-    /// #     fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    /// #     fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
     /// #         TextBlock::new().text("services").into()
     /// #     }
     /// # }
@@ -1401,7 +1401,7 @@ impl<'h, R: Routable> Mounted<'h, R> {
     /// # struct Shell;
     /// # #[layout]
     /// # impl Layout for Shell {
-    /// #     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    /// #     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
     /// #         cx.outlet::<Route>(|route| match route {
     /// #             Route::Processes => guinea_winui::mount::<Processes>(()),
     /// #             Route::Services => guinea_winui::mount::<Services>(()),
@@ -1440,7 +1440,7 @@ impl<'h, R: Routable> Mounted<'h, R> {
     ///
     /// #[layout]
     /// impl Layout for Shell {
-    ///     fn view(&self, _cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, _cx: &mut LayoutCx<'_, Self>) -> View {
     ///         TextBlock::new().text("Home").into()
     ///     }
     /// }

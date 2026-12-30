@@ -84,7 +84,7 @@ pub struct Frame;
 
 #[layout]
 impl Layout for Frame {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.outlet::<Place>(|place| match place {
             Place::Listening => guinea::winui::mount::<Listening>(()),
             Place::Menu => guinea::winui::mount::<Menu>(()),
@@ -105,7 +105,7 @@ impl Page for Listening {
         Ok(Self::default())
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (pings, _) = cx.read::<Pings>();
         TextBlock::new().text(format!("pings {}", pings.0)).into()
     }
@@ -135,7 +135,7 @@ impl Page for Menu {
         let (_pings, _) = cx.read::<Pings>();
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let away = cx.on(|message: Dismiss| message);
         let bus = cx.bus();
         cx.use_effect_guard("released::menu_closes_on_press_away", (), move || {
@@ -150,7 +150,7 @@ pub struct Elsewhere;
 
 #[page]
 impl Page for Elsewhere {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("elsewhere").into()
     }
 }
@@ -177,7 +177,7 @@ impl Layout for PingArea {
         Ok(Self::default())
     }
 
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.mount::<Reading>(&()).into()
     }
 }
@@ -187,7 +187,7 @@ pub struct QuietArea;
 
 #[layout]
 impl Layout for QuietArea {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.mount::<Quiet>(&()).into()
     }
 }
@@ -197,7 +197,7 @@ pub struct Reading;
 
 #[page]
 impl Page for Reading {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (pings, _) = cx.read::<Pings>();
         TextBlock::new().text(format!("pings {}", pings.0)).into()
     }
@@ -208,7 +208,7 @@ pub struct Quiet;
 
 #[page]
 impl Page for Quiet {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("quiet").into()
     }
 }

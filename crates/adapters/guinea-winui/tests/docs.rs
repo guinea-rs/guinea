@@ -15,7 +15,7 @@ mod only_a_view {
 
     #[page]
     impl Page for About {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("guinea").into()
         }
     }
@@ -85,7 +85,7 @@ mod whole {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (count, dispatch) = cx.read::<Count>();
             let step = self.step;
 
@@ -182,7 +182,7 @@ mod installing {
             Ok(Self)
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (listing, _) = cx.read::<Listing>();
             TextBlock::new().text(listing.0.clone()).into()
         }
@@ -233,7 +233,7 @@ mod keeping_the_capture {
             Ok(Self { pid: ctx.params().pid })
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new()
                 .text(format!("process {}", self.pid))
                 .into()
@@ -297,7 +297,7 @@ mod starting_from_a_setting {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             StackPanel::new()
                 .children((
                     TextBlock::new().text(format!("widths {:?}", self.widths)),
@@ -348,7 +348,7 @@ mod minding_the_page {
             }
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text(self.text.clone()).into()
         }
     }
@@ -426,7 +426,7 @@ mod asking_a_feature {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (results, _) = cx.read::<Results>();
             TextBlock::new().text(results.0.clone()).into()
         }
@@ -475,7 +475,7 @@ mod answering_a_widget {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             StackPanel::new()
                 .children((
                     TextBox::new().text(self.name.clone()).on_text_changed(cx.on(Msg::Named)),
@@ -563,7 +563,7 @@ mod shell {
 
     #[page]
     impl Page for Home {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             // Installed by the shell above, and readable here because `Chrome`
             // exports it. A page outside the shell asking for it panics on
             // its first render, naming what it was mounted under.
@@ -579,7 +579,7 @@ mod shell {
 
     #[page]
     impl Page for About {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("guinea").into()
         }
     }
@@ -612,7 +612,7 @@ mod shell {
             }
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let (sidebar, _) = cx.read::<Sidebar>();
             let (title, _) = cx.read::<Title>();
             let nav = cx.navigate::<Place>();
@@ -716,7 +716,7 @@ mod per_machine {
 
     #[page]
     impl Page for Overview {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (machine, _) = cx.read::<Machine>();
             TextBlock::new().text(format!("on {}", machine.0)).into()
         }
@@ -736,7 +736,7 @@ mod per_machine {
             Ok(Self)
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             cx.mount::<Overview>(&()).into()
         }
     }
@@ -811,7 +811,7 @@ mod layout_installing {
 
     #[page]
     impl Page for MetricsPage {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (metrics, _) = cx.read::<Metrics>();
             TextBlock::new().text(format!("metrics {}", metrics.0)).into()
         }
@@ -842,7 +842,7 @@ mod layout_installing {
             Ok(Self)
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             cx.mount::<MetricsPage>(&()).into()
         }
     }
@@ -888,7 +888,7 @@ mod minding_the_layout {
     impl Page for StepPage {
         type Params = Step;
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("step").into()
         }
     }
@@ -910,7 +910,7 @@ mod minding_the_layout {
             }
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             cx.outlet::<Step>(|step| guinea_winui::mount::<StepPage>(step.clone()))
         }
     }
@@ -946,7 +946,7 @@ mod tab_strip {
 
     #[page]
     impl Page for Processes {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("processes").into()
         }
     }
@@ -956,7 +956,7 @@ mod tab_strip {
 
     #[page]
     impl Page for Services {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("services").into()
         }
     }
@@ -967,7 +967,7 @@ mod tab_strip {
 
     #[layout]
     impl Layout for Tabs {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<Tab>();
             let here = nav.current();
             let tab = |name: &str, tab: Tab| {

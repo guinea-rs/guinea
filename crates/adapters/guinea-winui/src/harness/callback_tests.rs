@@ -20,7 +20,7 @@ impl Page for ForwardPage {
         self.text.push_str(&text);
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let forward: Callback<Payload> = cx.forward();
         StackPanel::new()
             .children((
@@ -46,7 +46,7 @@ impl Layout for ForwardLayout {
         self.text.push_str(&text);
     }
 
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let forward: Callback<Payload> = cx.forward();
         StackPanel::new()
             .children((
@@ -93,7 +93,7 @@ struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let nav = cx.navigate::<Route>();
         StackPanel::new()
             .children((
@@ -120,7 +120,7 @@ impl Page for Details {
     fn install(cx: &crate::Install<String>) -> anyhow::Result<Self> {
         Ok(Self(cx.params().clone()))
     }
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text(&self.0).into()
     }
 }
@@ -133,7 +133,7 @@ impl Page for Locked {
     fn leaving(&self) -> Verdict {
         Verdict::Block
     }
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("locked").into()
     }
 }

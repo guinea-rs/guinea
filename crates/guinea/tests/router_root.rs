@@ -45,7 +45,7 @@ struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.outlet::<Place>(|place| match place {
             Place::Process { pid } => guinea::winui::mount::<Process>(pid.clone()),
             Place::Editor => guinea::winui::mount::<Editor>(()),
@@ -68,7 +68,7 @@ impl Page for Process {
         Ok(Self { pid: *ctx.params() })
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (load, _) = cx.read::<Load>();
         shown(format!("process {} at {}%", self.pid, load.percent))
     }
@@ -84,7 +84,7 @@ impl Page for Editor {
         Verdict::ask(Ask::new("Discard the draft?", "Discard", "Keep"))
     }
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         shown("editor".to_string())
     }
 }
@@ -94,7 +94,7 @@ struct Viewer;
 
 #[page]
 impl Page for Viewer {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         shown("viewer".to_string())
     }
 }
@@ -108,7 +108,7 @@ impl Page for Unreachable {
         anyhow::bail!("the agent is not reachable")
     }
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         shown("unreachable".to_string())
     }
 }

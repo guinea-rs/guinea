@@ -41,7 +41,7 @@ mod twice {
             Ok(Self)
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (first, _) = cx.read::<Level>();
             let (second, _) = cx.read::<Level>();
             TextBlock::new().text(format!("level {} {}", first.0, second.0)).into()

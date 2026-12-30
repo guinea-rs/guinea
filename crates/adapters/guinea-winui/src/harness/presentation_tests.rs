@@ -61,7 +61,7 @@ impl Page for GatedPage {
             Change::Gate(enabled) => self.enabled = enabled,
         }
     }
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         STATS.with_borrow_mut(|s| s.setup_runs += 1);
         cx.use_effect_guard("persistent setup", (), Setup::new);
         if !self.enabled {
@@ -90,7 +90,7 @@ impl Page for Feedback {
         STATS.with_borrow_mut(|s| s.feedback_installs += 1);
         Ok(Self)
     }
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("feedback").into()
     }
 }
@@ -103,7 +103,7 @@ impl Layout for GatedLayout {
     fn update(&mut self, value: u32, _: &mut UpdateCx<'_, Self>) {
         self.0 = value;
     }
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         STATS.with_borrow_mut(|s| s.setup_runs += 1);
         cx.use_effect_guard("persistent setup", (), Setup::new);
         let feedback: View = cx.mount::<Feedback>(&()).into();
@@ -241,7 +241,7 @@ impl Page for ChangedBeforeSubscription {
     fn install(cx: &crate::Install<Scope>) -> anyhow::Result<Self> {
         Ok(Self(*cx.params()))
     }
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let scope = self.0;
         cx.use_effect_guard("hide before watch is installed", (), move || {
             guinea_app::app::windows::set_presentation(scope, false, false);

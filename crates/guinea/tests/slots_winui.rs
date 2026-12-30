@@ -55,7 +55,7 @@ impl Page for Charts {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 TextBlock::new().text(format!("charts {}", self.shown)),
@@ -73,7 +73,7 @@ pub struct Footing;
 
 #[page]
 impl Page for Footing {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Footer>(TextBlock::new().text("page footer").into());
         TextBlock::new().text("footing").into()
     }
@@ -88,7 +88,7 @@ pub struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         SHELL_DRAWN.set(SHELL_DRAWN.get() + 1);
 
         let toolbar = cx.slot::<Toolbar>();
@@ -111,7 +111,7 @@ pub struct Processes;
 
 #[page]
 impl Page for Processes {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("processes tools").into());
         TextBlock::new().text("processes").into()
     }
@@ -122,7 +122,7 @@ pub struct Services;
 
 #[page]
 impl Page for Services {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("services").into()
     }
 }
@@ -132,7 +132,7 @@ pub struct Area;
 
 #[layout]
 impl Layout for Area {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("area tools").into());
 
         cx.outlet::<InArea>(|place| match place {
@@ -147,7 +147,7 @@ pub struct Deep;
 
 #[page]
 impl Page for Deep {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("deep tools").into());
         TextBlock::new().text("deep").into()
     }
@@ -158,7 +158,7 @@ pub struct Plain;
 
 #[page]
 impl Page for Plain {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("plain").into()
     }
 }
@@ -182,7 +182,7 @@ impl Page for Toggling {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         if self.filling {
             cx.fill::<Toolbar>(TextBlock::new().text("toggled tools").into());
         }
@@ -200,7 +200,7 @@ pub struct Orphan;
 
 #[page]
 impl Page for Orphan {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("nowhere").into());
         TextBlock::new().text("orphan").into()
     }
@@ -351,7 +351,7 @@ mod moved {
             }
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let slot = cx.slot::<Tools>();
             let holder: View = match self.wrapped {
                 true => Grid::new().children((slot,)).into(),
@@ -390,7 +390,7 @@ mod moved {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             cx.fill::<Tools>(TextBlock::new().text(format!("fill {}", self.n)).into());
             StackPanel::new()
                 .children((

@@ -17,7 +17,7 @@ mod native {
 
     #[layout]
     impl Layout for Shell {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<Route>();
             let native = cx.with_native_window(|window| window.as_raw() as usize);
             let toolbar = StackPanel::new()
@@ -68,7 +68,7 @@ mod native {
             ))
         }
 
-        fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _: &mut PageCx<'_, Self>) -> View {
             TextBlock::new()
                 .automation_id("about")
                 .text("About this fixture")
@@ -95,7 +95,7 @@ mod native {
             self.0 += 1;
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             StackPanel::new().children((
                 Button::new().automation_id("aux-increment").content("Increment").on_click(cx.forward()),
                 TextBlock::new().automation_id("aux-count").text(self.0.to_string()),
@@ -134,7 +134,7 @@ mod native {
             }
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let select = cx.on(Message::SelectRow);
             let rows = VirtualSource::new(0, 256, Key::from, move |index| -> View {
                 let select = select.clone();

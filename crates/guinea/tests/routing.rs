@@ -42,7 +42,7 @@ mod provided {
             Ok(Self::default())
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> reactor::View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> reactor::View {
             reactor::Grid::new().into()
         }
     }

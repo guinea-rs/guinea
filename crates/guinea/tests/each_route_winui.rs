@@ -45,7 +45,7 @@ pub struct App;
 
 #[layout]
 impl Layout for App {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.outlet::<Checked>(|place| match place {
             Checked::Shell(_) => guinea::winui::mount::<Shell>(()),
             Checked::Lost => guinea::winui::mount::<Lost>(()),
@@ -58,7 +58,7 @@ pub struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let toolbar = cx.slot::<Toolbar>();
         let page = cx.outlet::<InShell>(|place| match place {
             InShell::Good => guinea::winui::mount::<Good>(()),
@@ -76,7 +76,7 @@ pub struct Good;
 
 #[page]
 impl Page for Good {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("good tools").into());
         TextBlock::new().text("good").into()
     }
@@ -87,7 +87,7 @@ pub struct Bad;
 
 #[page]
 impl Page for Bad {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (missing, _) = cx.read::<Missing>();
         TextBlock::new().text(format!("bad {}", missing.0)).into()
     }
@@ -98,7 +98,7 @@ pub struct Lost;
 
 #[page]
 impl Page for Lost {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text("lost tools").into());
         TextBlock::new().text("lost").into()
     }
@@ -111,7 +111,7 @@ pub struct Numbered;
 impl Page for Numbered {
     type Params = u32;
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("numbered").into()
     }
 }
@@ -121,7 +121,7 @@ pub struct Wired;
 
 #[page]
 impl Page for Wired {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("wired").into()
     }
 }
@@ -151,7 +151,7 @@ mod clean {
 
     #[layout]
     impl Layout for Frame {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let toolbar = cx.slot::<Toolbar>();
             let page = cx.outlet::<Clean>(|place| match place {
                 Clean::Fine => guinea::winui::mount::<Fine>(()),
@@ -167,7 +167,7 @@ mod clean {
 
     #[page]
     impl Page for Fine {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             cx.fill::<Toolbar>(TextBlock::new().text("fine tools").into());
             TextBlock::new().text("fine").into()
         }
@@ -180,7 +180,7 @@ mod clean {
     impl Page for Counted {
         type Params = u32;
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("counted").into()
         }
     }

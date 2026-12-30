@@ -54,7 +54,7 @@ impl Page for CounterPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (count, dispatch) = cx.read::<Count>();
         let step = self.step;
 
@@ -196,7 +196,7 @@ impl Page for ConfiguredPage {
         Ok(Self { step: settings.0 })
     }
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text(format!("page {}", self.step)).into()
     }
 }
@@ -269,7 +269,7 @@ pub struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let nav = cx.navigate::<Place>();
 
         StackPanel::new()
@@ -416,7 +416,7 @@ struct Responsive;
 
 #[layout]
 impl Layout for Responsive {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let width = cx.window_breakpoint::<Width>().unwrap_or(Width::Compact);
         let label = match width {
             Width::Compact => "Compact",
@@ -456,7 +456,7 @@ impl Page for VisibleCounter {
         self.0 += by;
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let increment = cx.forward();
         // Keep persistent subscriptions and mounts before this boundary.
         cx.when_presented(|_cx| {

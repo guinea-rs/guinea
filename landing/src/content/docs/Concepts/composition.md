@@ -111,7 +111,7 @@ pub struct Shell {
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let nav = cx.navigate::<Place>();
         let about = nav;
         let workspace = nav;
@@ -212,7 +212,7 @@ pub struct Workspace;
 
 #[layout]
 impl Layout for Workspace {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let nav = cx.navigate::<InWorkspace>();
         let listing = nav;
         let settings = nav;
@@ -252,7 +252,7 @@ pub struct Charts;
 
 #[page]
 impl Page for Charts {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (level, _) = cx.read::<Level>();
         TextBlock::new().text(format!("charts {}", level.0)).into()
     }
@@ -361,7 +361,7 @@ impl Page for Details {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         cx.fill::<Toolbar>(TextBlock::new().text(format!("tools {}", self.pid)).into());
         if self.help {
             cx.fill::<Overlay>(TextBlock::new().text("inspection help").into());
@@ -447,7 +447,7 @@ impl Page for Listing {
     fn update(&mut self, _: Edit, _: &mut UpdateCx<'_, Self>) {
         self.visits += 1;
     }
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 TextBlock::new().text(format!("listing visits {}", self.visits)),
@@ -494,7 +494,7 @@ pub struct About;
 
 #[page]
 impl Page for About {
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("about the application").into()
     }
 }
@@ -504,7 +504,7 @@ pub struct Settings;
 
 #[page]
 impl Page for Settings {
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("workspace settings").into()
     }
 }

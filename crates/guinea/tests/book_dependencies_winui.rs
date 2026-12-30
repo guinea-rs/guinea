@@ -24,7 +24,7 @@ impl Layout for WorkspaceLayout {
         Ok(Self { session, document })
     }
     //@hide
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 TextBlock::new().text(format!(
@@ -53,7 +53,7 @@ impl Page for EditorPage {
         Ok(Self { session, document })
     }
     //@hide
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new()
             .text(format!(
                 "Editor: {}: {}",
@@ -77,7 +77,7 @@ impl Page for PreviewPage {
         Ok(Self { session, document })
     }
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new()
             .text(format!(
                 "Preview: {}: {}",

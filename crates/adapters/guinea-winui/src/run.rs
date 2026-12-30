@@ -101,13 +101,13 @@ impl WindowContextExt for ScopeContext {
     }
 }
 
-impl<P: Page> WindowContextExt for PageCx<'_, '_, P> {
+impl<P: Page> WindowContextExt for PageCx<'_, P> {
     fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R> {
         native_window(self.__scope()).as_ref().map(use_window)
     }
 }
 
-impl<L: Layout> WindowContextExt for LayoutCx<'_, '_, L> {
+impl<L: Layout> WindowContextExt for LayoutCx<'_, L> {
     fn with_native_window<R>(&self, use_window: impl FnOnce(&NativeWindow) -> R) -> Option<R> {
         native_window(self.__scope()).as_ref().map(use_window)
     }
@@ -170,7 +170,7 @@ fn opening(app: &AppContext, window: Window) -> View {
 /// # struct Shell;
 /// # #[layout]
 /// # impl Layout for Shell {
-/// #     fn view(&self, _cx: &mut LayoutCx<'_, '_, Self>) -> View {
+/// #     fn view(&self, _cx: &mut LayoutCx<'_, Self>) -> View {
 /// #         TextBlock::new().text("guinea").into()
 /// #     }
 /// # }
@@ -312,7 +312,7 @@ impl Drop for Installed {
 /// # struct Shell;
 /// # #[layout]
 /// # impl Layout for Shell {
-/// #     fn view(&self, _cx: &mut LayoutCx<'_, '_, Self>) -> View {
+/// #     fn view(&self, _cx: &mut LayoutCx<'_, Self>) -> View {
 /// #         TextBlock::new().text("guinea").into()
 /// #     }
 /// # }

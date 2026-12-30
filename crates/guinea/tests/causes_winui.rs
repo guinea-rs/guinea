@@ -125,7 +125,7 @@ impl Layout for Shell {
         Ok(Self::default())
     }
 
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let (load, _) = cx.read::<Load>();
 
         let page = cx.outlet::<Place>(|place| match place {
@@ -154,7 +154,7 @@ impl Page for Status {
         Ok(Self::default())
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (link, _) = cx.read::<Link>();
         TextBlock::new().text(format!("link up {}", link.up)).into()
     }
@@ -165,7 +165,7 @@ pub struct Processes;
 
 #[page]
 impl Page for Processes {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("processes").into()
     }
 }
@@ -184,7 +184,7 @@ pub struct Services;
 
 #[page]
 impl Page for Services {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         if ASKED.get() {
             let nav = cx.navigate::<Place>();
             NAVIGATOR.with(|kept| *kept.borrow_mut() = Some(nav));
@@ -206,7 +206,7 @@ impl Page for Quiet {
         self.clicks += 1;
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 Button::new()
@@ -273,7 +273,7 @@ impl Page for Watched {
         Ok(Self::default())
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (rate, _) = cx.read::<Rate>();
         TextBlock::new().text(format!("ticks {}", rate.ticks)).into()
     }

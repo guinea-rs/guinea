@@ -20,7 +20,7 @@ pub struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         let nav = cx.navigate::<Menu>();
         let current = nav.current();
 
@@ -53,7 +53,7 @@ pub struct Processes;
 
 #[page]
 impl Page for Processes {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("processes").into()
     }
 }
@@ -63,7 +63,7 @@ pub struct Services;
 
 #[page]
 impl Page for Services {
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         TextBlock::new().text("services").into()
     }
 }

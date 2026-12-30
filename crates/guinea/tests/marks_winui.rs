@@ -40,7 +40,7 @@ impl Page for Fixture {
     fn update(&mut self, _: (), _: &mut UpdateCx<'_, Self>) {
         self.count += 1;
     }
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 Border::new()

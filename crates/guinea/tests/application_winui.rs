@@ -71,7 +71,7 @@ pub struct Home;
 
 #[page]
 impl Page for Home {
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (link, _) = cx.read::<Link>();
         TextBlock::new().text(format!("link {}", link.0)).into()
     }

@@ -67,7 +67,7 @@ use windows_reactor::{
 ///
 /// #[page]
 /// impl Page for About {
-///     fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+///     fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
 ///         TextBlock::new().text("guinea").into()
 ///     }
 /// }
@@ -138,7 +138,7 @@ use windows_reactor::{
 ///         }
 ///     }
 ///
-///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
 ///         let (count, dispatch) = cx.read::<Count>();
 ///         let step = self.step;
 ///
@@ -263,7 +263,7 @@ pub trait Page: Sized + 'static {
     ///         Ok(Self)
     ///     }
     ///
-    ///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
     ///         let (listing, _) = cx.read::<Listing>();
     ///         TextBlock::new().text(listing.0.clone()).into()
     ///     }
@@ -296,7 +296,7 @@ pub trait Page: Sized + 'static {
     ///         Ok(Self { pid: ctx.params().pid })
     ///     }
     ///
-    ///     fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
     ///         TextBlock::new()
     ///             .text(format!("process {}", self.pid))
     ///             .into()
@@ -348,7 +348,7 @@ pub trait Page: Sized + 'static {
     ///         }
     ///     }
     ///
-    ///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
     ///         StackPanel::new()
     ///             .children((
     ///                 TextBlock::new().text(format!("widths {:?}", self.widths)),
@@ -394,7 +394,7 @@ pub trait Page: Sized + 'static {
     ///         }
     ///     }
     ///
-    ///     fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
     ///         TextBlock::new().text(self.text.clone()).into()
     ///     }
     /// }
@@ -482,7 +482,7 @@ pub trait Page: Sized + 'static {
     ///         }
     ///     }
     ///
-    ///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
     ///         let (results, _) = cx.read::<Results>();
     ///         TextBlock::new().text(results.0.clone()).into()
     ///     }
@@ -528,7 +528,7 @@ pub trait Page: Sized + 'static {
     ///         }
     ///     }
     ///
-    ///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
     ///         StackPanel::new()
     ///             .children((
     ///                 TextBox::new().text(self.name.clone()).on_text_changed(cx.on(Msg::Named)),
@@ -539,7 +539,7 @@ pub trait Page: Sized + 'static {
     /// }
     /// ```
     /// <!-- /shown -->
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View;
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View;
 }
 
 /// A branch: an Elm node that also mounts what goes under it.
@@ -614,7 +614,7 @@ pub trait Page: Sized + 'static {
 ///
 /// #[page]
 /// impl Page for Home {
-///     fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+///     fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
 ///         // Installed by the shell above, and readable here because `Chrome`
 ///         // exports it. A page outside the shell asking for it panics on
 ///         // its first render, naming what it was mounted under.
@@ -630,7 +630,7 @@ pub trait Page: Sized + 'static {
 ///
 /// #[page]
 /// impl Page for About {
-///     fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+///     fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
 ///         TextBlock::new().text("guinea").into()
 ///     }
 /// }
@@ -663,7 +663,7 @@ pub trait Page: Sized + 'static {
 ///         }
 ///     }
 ///
-///     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+///     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
 ///         let (sidebar, _) = cx.read::<Sidebar>();
 ///         let (title, _) = cx.read::<Title>();
 ///         let nav = cx.navigate::<Place>();
@@ -727,7 +727,7 @@ pub trait Layout: Sized + 'static {
     ///         Ok(Self)
     ///     }
     ///
-    ///     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
     ///         cx.mount::<Overview>(&()).into()
     ///     }
     /// }
@@ -775,7 +775,7 @@ pub trait Layout: Sized + 'static {
     ///         Ok(Self)
     ///     }
     ///
-    ///     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
     ///         cx.mount::<MetricsPage>(&()).into()
     ///     }
     /// }
@@ -816,7 +816,7 @@ pub trait Layout: Sized + 'static {
     ///         }
     ///     }
     ///
-    ///     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
     ///         cx.outlet::<Step>(|step| guinea_winui::mount::<StepPage>(step.clone()))
     ///     }
     /// }
@@ -865,7 +865,7 @@ pub trait Layout: Sized + 'static {
     ///
     /// #[layout]
     /// impl Layout for Tabs {
-    ///     fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    ///     fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
     ///         let nav = cx.navigate::<Tab>();
     ///         let here = nav.current();
     ///         let tab = |name: &str, tab: Tab| {
@@ -890,7 +890,7 @@ pub trait Layout: Sized + 'static {
     /// }
     /// ```
     /// <!-- /shown -->
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View;
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View;
 }
 
 /// A page or a layout: what [`LayoutCx::mount`] mounts. `#[page]` and
@@ -1592,14 +1592,14 @@ where
 /// Carries the page type, not because rendering needs it, but because reading
 /// does: what a page may read is a fact about where it sits, and this is
 /// where that fact enters the signature.
-pub struct PageCx<'a, 'v, P: Page> {
+pub struct PageCx<'a, P: Page> {
     scope: Scope,
     cx: &'a mut ReactorViewContext<PageNode<P>>,
     subscribed: &'a mut Vec<TypeId>,
-    page: PhantomData<(&'v (), fn() -> P)>,
+    page: PhantomData<fn() -> P>,
 }
 
-impl<P: Page> PageCx<'_, '_, P> {
+impl<P: Page> PageCx<'_, P> {
     /// The window's measured client size in logical pixels. The page redraws
     /// when it changes. Returns `None` until the backend measures the window.
     pub fn window_area(&mut self) -> Option<Size> {
@@ -1706,7 +1706,7 @@ impl<P: Page> PageCx<'_, '_, P> {
     }
 }
 
-impl<P: Page> PageCx<'_, '_, P> {
+impl<P: Page> PageCx<'_, P> {
     /// Reads a reducer's state, and asks this page to publish again when it
     /// changes.
     ///
@@ -1721,7 +1721,7 @@ impl<P: Page> PageCx<'_, '_, P> {
     }
 }
 
-impl<P: Page> Reads for PageCx<'_, '_, P> {
+impl<P: Page> Reads for PageCx<'_, P> {
     fn __scope(&self) -> Scope {
         self.scope
     }
@@ -1734,29 +1734,29 @@ impl<P: Page> Reads for PageCx<'_, '_, P> {
     }
 }
 
-impl<'v, P: Page> std::ops::Deref for PageCx<'_, 'v, P> {
+impl<P: Page> std::ops::Deref for PageCx<'_, P> {
     type Target = ReactorViewContext<PageNode<P>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }
 }
 
-impl<P: Page> std::ops::DerefMut for PageCx<'_, '_, P> {
+impl<P: Page> std::ops::DerefMut for PageCx<'_, P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.cx
     }
 }
 
 /// What a layout's view is handed: everything a [`PageCx`] is, and mounting.
-pub struct LayoutCx<'a, 'v, L: Layout> {
+pub struct LayoutCx<'a, L: Layout> {
     scope: Scope,
     pass: &'a Pass,
     cx: &'a mut ReactorViewContext<LayoutNode<L>>,
     subscribed: &'a mut Vec<TypeId>,
-    layout: PhantomData<(&'v (), fn() -> L)>,
+    layout: PhantomData<fn() -> L>,
 }
 
-impl<L: Layout> LayoutCx<'_, '_, L> {
+impl<L: Layout> LayoutCx<'_, L> {
     /// See [`PageCx::window_area`].
     pub fn window_area(&mut self) -> Option<Size> {
         watch_window_value::<WindowAreaSubscription, _, _>(
@@ -1896,7 +1896,7 @@ impl<L: Layout> LayoutCx<'_, '_, L> {
     }
 }
 
-impl<L: Layout> LayoutCx<'_, '_, L> {
+impl<L: Layout> LayoutCx<'_, L> {
     /// See [`PageCx::read`].
     pub fn read<R>(&mut self) -> (Rc<R>, guinea_core::feature::Dispatch)
     where
@@ -1906,7 +1906,7 @@ impl<L: Layout> LayoutCx<'_, '_, L> {
     }
 }
 
-impl<L: Layout> Reads for LayoutCx<'_, '_, L> {
+impl<L: Layout> Reads for LayoutCx<'_, L> {
     fn __scope(&self) -> Scope {
         self.scope
     }
@@ -1919,14 +1919,14 @@ impl<L: Layout> Reads for LayoutCx<'_, '_, L> {
     }
 }
 
-impl<'v, L: Layout> std::ops::Deref for LayoutCx<'_, 'v, L> {
+impl<L: Layout> std::ops::Deref for LayoutCx<'_, L> {
     type Target = ReactorViewContext<LayoutNode<L>>;
     fn deref(&self) -> &Self::Target {
         self.cx
     }
 }
 
-impl<L: Layout> std::ops::DerefMut for LayoutCx<'_, '_, L> {
+impl<L: Layout> std::ops::DerefMut for LayoutCx<'_, L> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         self.cx
     }

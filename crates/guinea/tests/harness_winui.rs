@@ -117,7 +117,7 @@ impl Page for SearchPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (results, dispatch) = cx.read::<Results>();
         let typed = self.typed.clone();
 
@@ -180,7 +180,7 @@ impl Page for CataloguePage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let open = cx.on(Browsing::Opened);
 
         let items = VirtualSource::new(
@@ -265,7 +265,7 @@ impl Page for RowsPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let shade = cx.use_context(shade());
         let select = cx.on(Rowing::Selected);
         let toggle = cx.on(Rowing::Toggled);
@@ -371,7 +371,7 @@ impl Page for GripPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let lost = cx.on(|()| Gripping::Lost);
 
         Border::new()
@@ -490,7 +490,7 @@ impl Page for SwitchesPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 ToggleSwitch::new()
@@ -557,7 +557,7 @@ impl Page for ChartsPage {
         self.disk = disk;
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         StackPanel::new()
             .children((
                 Button::new().mark(Marks::Charts).content("â€¦").flyout_with(Flyout::rich(
@@ -696,7 +696,7 @@ impl Page for PlotPage {
 
     fn update(&mut self, _message: (), _cx: &mut UpdateCx<'_, Self>) {}
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         Border::new()
             .mark(Marks::Plot)
             .content(Grid::new().element_ref(&self.host))
@@ -726,7 +726,7 @@ impl Page for SamplesPage {
 
     fn update(&mut self, _message: (), _cx: &mut UpdateCx<'_, Self>) {}
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (samples, _) = cx.read::<polling::Samples>();
         TextBlock::new().text(format!("samples: {}", samples.taken)).into()
     }
@@ -774,7 +774,7 @@ mod routed {
 
     #[page]
     impl Page for One {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("one").into()
         }
     }
@@ -784,7 +784,7 @@ mod routed {
 
     #[page]
     impl Page for Two {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("two").into()
         }
     }
@@ -801,7 +801,7 @@ mod routed {
 
     #[layout]
     impl Layout for Tabs {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<TabRoute>();
             let here = match nav.current() {
                 Some(TabRoute::One) => "at one",
@@ -843,7 +843,7 @@ mod routed {
 
     #[page]
     impl Page for Home {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("home").into()
         }
     }
@@ -853,7 +853,7 @@ mod routed {
 
     #[page]
     impl Page for Settings {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("settings").into()
         }
     }
@@ -871,7 +871,7 @@ mod routed {
 
     #[layout]
     impl Layout for Pane {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<PaneRoute>();
             let page = cx.outlet::<PaneRoute>(|place| match place {
                 PaneRoute::Home => guinea::winui::mount::<Home>(()),
@@ -1065,7 +1065,7 @@ mod navigating {
             Ok(Self::default())
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<AppRoute>();
             let here = match nav.current() {
                 Some(AppRoute::List) => "at list",
@@ -1107,7 +1107,7 @@ mod navigating {
             Ok(Self::default())
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             cx.mount::<List>(&()).into()
         }
     }
@@ -1117,7 +1117,7 @@ mod navigating {
 
     #[page]
     impl Page for List {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (ticks, _) = cx.read::<list_clock::ListTicks>();
             TextBlock::new().text(format!("list ticks: {}", ticks.0)).into()
         }
@@ -1135,7 +1135,7 @@ mod navigating {
             Ok(Self)
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (heard, _) = cx.read::<greeted::Heard>();
             TextBlock::new().text(format!("other says {}", heard.0)).into()
         }
@@ -1150,7 +1150,7 @@ mod navigating {
             Verdict::ask(Ask::new("Discard the draft?", "Discard", "Keep"))
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("draft").into()
         }
     }
@@ -1167,7 +1167,7 @@ mod navigating {
             Ok(Self::default())
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             cx.mount::<KeptList>(&()).into()
         }
     }
@@ -1177,7 +1177,7 @@ mod navigating {
 
     #[page]
     impl Page for KeptList {
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (ticks, _) = cx.read::<list_clock::ListTicks>();
             TextBlock::new().text(format!("kept ticks: {}", ticks.0)).into()
         }
@@ -1322,7 +1322,7 @@ mod application_exports {
     impl Page for Greeting {
         type Params = ();
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let (language, _) = cx.read::<Language>();
             TextBlock::new().text(format!("speaks {}", language.0)).into()
         }
@@ -1353,7 +1353,7 @@ mod application_exports {
     impl Page for Polyglot {
         type Params = ();
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text(format!("speaks {}", cx.language())).into()
         }
     }
@@ -1374,7 +1374,7 @@ mod application_exports {
     impl Page for Switcher {
         type Params = ();
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let speak = Reads::dispatch::<Language>(cx);
             Button::new()
                 .mark(Marks::Speak)
@@ -1405,7 +1405,7 @@ pub struct Titled;
 impl Page for Titled {
     type Params = ();
 
-    fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
         windows_reactor::TitleBar::new()
             .title("uniproc")
             .left_header(TextBlock::new().text("left of the title"))
@@ -1443,7 +1443,7 @@ mod two_of_a_kind {
             }
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text(format!("tally {}", self.n)).into()
         }
     }
@@ -1476,7 +1476,7 @@ mod two_of_a_kind {
 
     #[guinea::winui::layout]
     impl guinea::winui::Layout for Window {
-        fn view(&self, cx: &mut guinea::winui::LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut guinea::winui::LayoutCx<'_, Self>) -> View {
             cx.outlet::<Where>(|place| match place {
                 Where::Here => guinea::winui::mount::<Here>(()),
                 Where::There => guinea::winui::mount::<There>(()),
@@ -1489,7 +1489,7 @@ mod two_of_a_kind {
 
     #[page]
     impl Page for Here {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("here").into()
         }
     }
@@ -1499,7 +1499,7 @@ mod two_of_a_kind {
 
     #[page]
     impl Page for There {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("there").into()
         }
     }

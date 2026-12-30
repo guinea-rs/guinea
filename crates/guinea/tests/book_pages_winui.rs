@@ -43,7 +43,7 @@ mod window_area {
 
     #[layout]
     impl Layout for Responsive {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             //@hide
             DRAWS.update(|draws| draws + 1);
             //@unhide
@@ -63,7 +63,7 @@ mod window_area {
 
     #[guinea::winui::page]
     impl guinea::winui::Page for Dimensions {
-        fn view(&self, cx: &mut guinea::winui::PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut guinea::winui::PageCx<'_, Self>) -> View {
             let text = cx.window_area().map_or_else(
                 || "Waiting for size".to_owned(),
                 |area| format!("{} × {}", area.width, area.height),
@@ -183,7 +183,7 @@ impl Page for CounterPage {
         }
     }
 
-    fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
         let (count, dispatch) = cx.read::<Count>();
         let step = self.step;
 
@@ -226,7 +226,7 @@ mod shell {
 
     #[page]
     impl Page for About {
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text("guinea").into()
         }
     }
@@ -245,7 +245,7 @@ mod shell {
 
     #[layout]
     impl Layout for Shell {
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             let nav = cx.navigate::<Place>();
 
             StackPanel::new()
@@ -320,7 +320,7 @@ mod presented_content {
             self.0 += by;
         }
 
-        fn view(&self, cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut PageCx<'_, Self>) -> View {
             let increment = cx.forward();
             // Keep persistent subscriptions and mounts before this boundary.
             cx.when_presented(|_cx| {
@@ -376,7 +376,7 @@ mod dependencies {
             Ok(Self { step: settings.0 })
         }
 
-        fn view(&self, _cx: &mut PageCx<'_, '_, Self>) -> View {
+        fn view(&self, _cx: &mut PageCx<'_, Self>) -> View {
             TextBlock::new().text(format!("page {}", self.step)).into()
         }
     }
@@ -390,7 +390,7 @@ mod dependencies {
             Ok(Self(settings.0))
         }
 
-        fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+        fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
             StackPanel::new().children((
                 TextBlock::new().text(format!("layout {}", self.0)),
                 cx.mount::<ConfiguredPage>(&()),

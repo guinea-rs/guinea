@@ -14,7 +14,7 @@ struct OwnedShell;
 
 #[layout]
 impl Layout for OwnedShell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.outlet::<OwnedRoute>(|route| match route {
             OwnedRoute::Details { name } => crate::mount::<OwnedPage>(name.clone()).keep(),
             OwnedRoute::Empty => crate::mount::<First>(()),
@@ -31,7 +31,7 @@ impl Page for OwnedPage {
         OWNED_INSTALLS.with_borrow_mut(|names| names.push(cx.params().clone()));
         Ok(Self(cx.params().clone()))
     }
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         windows_reactor::TextBlock::new().text(&self.0).into()
     }
 }
@@ -67,7 +67,7 @@ struct Shell;
 
 #[layout]
 impl Layout for Shell {
-    fn view(&self, cx: &mut LayoutCx<'_, '_, Self>) -> View {
+    fn view(&self, cx: &mut LayoutCx<'_, Self>) -> View {
         cx.outlet::<Route>(|route| match route {
             Route::First => crate::mount::<First>(()),
             Route::Second => crate::mount::<Second>(()),
@@ -80,7 +80,7 @@ struct First;
 
 #[page]
 impl Page for First {
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         images(1)
     }
 }
@@ -90,7 +90,7 @@ struct Second;
 
 #[page]
 impl Page for Second {
-    fn view(&self, _: &mut PageCx<'_, '_, Self>) -> View {
+    fn view(&self, _: &mut PageCx<'_, Self>) -> View {
         images(27)
     }
 }
